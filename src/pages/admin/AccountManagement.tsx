@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { accountsApi } from '@/api'
 import { Button, Modal, MagicCard } from '@/components/ui'
-import { useNotificationStore } from '@/stores'
+import { notify } from '@/lib/toast'
 import { formatDate } from '@/utils'
 import {
   Search,
@@ -32,19 +32,24 @@ export default function AccountManagement() {
     password: '',
     role: 'Player' as 'Admin' | 'Moderator' | 'Player',
   })
-  const { addNotification } = useNotificationStore()
 
   const loadAccounts = useCallback(async () => {
     setLoading(true)
     try {
       const data = await accountsApi.getAll()
-      setAccounts(data)
-    } catch {
-      addNotification({ type: 'error', title: 'Lỗi', message: 'Không thể tải danh sách tài khoản' })
+      const list = Array.isArray(data) ? data : (data as any)?.items || (data as any)?.data || []
+      const normalizedList = list.map((acc: any) => ({
+        ...acc,
+        id: acc.id || acc.userId || acc._id,
+      }))
+      setAccounts(normalizedList)
+    } catch (err) {
+      console.error(err)
+      notify.error('Không thể tải danh sách tài khoản', 'Lỗi')
     } finally {
       setLoading(false)
     }
-  }, [addNotification])
+  }, [])
 
   useEffect(() => {
     loadAccounts()
@@ -52,10 +57,12 @@ export default function AccountManagement() {
 
   // Filter
   const filtered = accounts.filter((a) => {
+    const term = search.toLowerCase()
     const matchesSearch =
       !search ||
-      a.username.toLowerCase().includes(search.toLowerCase()) ||
-      a.email.toLowerCase().includes(search.toLowerCase())
+      (a.username || '').toLowerCase().includes(term) ||
+      (a.email || '').toLowerCase().includes(term) ||
+      (a.displayName || '').toLowerCase().includes(term)
     const matchesRole = !roleFilter || a.role === roleFilter
     return matchesSearch && matchesRole
   })
@@ -66,21 +73,13 @@ export default function AccountManagement() {
   const handleCreate = async () => {
     try {
       const created = await accountsApi.create(createForm)
-      addNotification({
-        type: 'success',
-        title: 'Tạo thành công',
-        message: `Đã tạo tài khoản ${created.username}`,
-      })
+      notify.success(`Đã tạo tài khoản ${created.username}`, 'Tạo thành công')
       // Reload danh sách + reset form + đóng modal
       await loadAccounts()
       setCreateForm({ username: '', email: '', password: '', role: 'Player' })
       setActionModal(null)
     } catch (err: any) {
-      addNotification({
-        type: 'error',
-        title: 'Lỗi',
-        message: err.response?.data?.message || 'Không thể tạo tài khoản',
-      })
+      notify.error(err.response?.data?.message || 'Không thể tạo tài khoản', 'Lỗi')
     }
   }
 
@@ -88,18 +87,10 @@ export default function AccountManagement() {
     if (!selectedAccount) return
     try {
       await accountsApi.ban(selectedAccount.id, { reason: banReason })
-      addNotification({
-        type: 'success',
-        title: 'Đã khóa',
-        message: `Tài khoản ${selectedAccount.username} đã bị khóa`,
-      })
+      notify.success(`Tài khoản ${selectedAccount.username} đã bị khóa`, 'Đã khóa')
       await loadAccounts()
     } catch (err: any) {
-      addNotification({
-        type: 'error',
-        title: 'Lỗi',
-        message: err.response?.data?.message || 'Không thể khóa tài khoản',
-      })
+      notify.error(err.response?.data?.message || 'Không thể khóa tài khoản', 'Lỗi')
     }
     setActionModal(null)
     setSelectedAccount(null)
@@ -110,18 +101,10 @@ export default function AccountManagement() {
     if (!selectedAccount) return
     try {
       await accountsApi.unban(selectedAccount.id)
-      addNotification({
-        type: 'success',
-        title: 'Đã mở khóa',
-        message: `Tài khoản ${selectedAccount.username} đã được mở khóa`,
-      })
+      notify.success(`Tài khoản ${selectedAccount.username} đã được mở khóa`, 'Đã mở khóa')
       await loadAccounts()
     } catch (err: any) {
-      addNotification({
-        type: 'error',
-        title: 'Lỗi',
-        message: err.response?.data?.message || 'Không thể mở khóa',
-      })
+      notify.error(err.response?.data?.message || 'Không thể mở khóa', 'Lỗi')
     }
     setActionModal(null)
     setSelectedAccount(null)
@@ -131,18 +114,10 @@ export default function AccountManagement() {
     if (!selectedAccount) return
     try {
       await accountsApi.delete(selectedAccount.id)
-      addNotification({
-        type: 'success',
-        title: 'Đã xóa',
-        message: `Đã xóa tài khoản ${selectedAccount.username}`,
-      })
+      notify.success(`Đã xóa tài khoản ${selectedAccount.username}`, 'Đã xóa')
       await loadAccounts()
     } catch (err: any) {
-      addNotification({
-        type: 'error',
-        title: 'Lỗi',
-        message: err.response?.data?.message || 'Không thể xóa',
-      })
+      notify.error(err.response?.data?.message || 'Không thể xóa', 'Lỗi')
     }
     setActionModal(null)
     setSelectedAccount(null)
@@ -167,7 +142,7 @@ export default function AccountManagement() {
         </Button>
       </div>
 
-      <MagicCard glowColor="indigo" intensity={3} className="overflow-hidden !p-0">
+      <MagicCard glowColor="indigo" intensity={3} interactive={false} className="overflow-hidden !p-0">
         {/* Toolbar */}
         <div className="px-6 py-4 border-b border-slate-800/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-900/40">
           <div className="relative flex-1 max-w-md">
@@ -228,11 +203,11 @@ export default function AccountManagement() {
                     <td className="px-6 py-3">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
-                          {account.username.charAt(0).toUpperCase()}
+                          {(account.username || account.email || 'U').charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <p className="font-semibold text-white">
-                            {account.username}
+                            {account.username || account.email}
                             {account.displayName && (
                               <span className="text-slate-400 font-normal ml-1">
                                 ({account.displayName})

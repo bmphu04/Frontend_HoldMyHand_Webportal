@@ -1,15 +1,29 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import { Coins, ArrowUpRight } from 'lucide-react'
 
 interface GlassHeaderProps {
   onMenu: () => void
   authed: boolean
+  userName?: string
+  portalLabel?: string
   onLogin: () => void
+  onTopUp: () => void
+  onPortal?: () => void
 }
 
-export default function GlassHeader({ onMenu, authed, onLogin }: GlassHeaderProps) {
+export default function GlassHeader({
+  onMenu,
+  authed,
+  userName,
+  portalLabel = 'Trang Player',
+  onLogin,
+  onTopUp,
+  onPortal,
+}: GlassHeaderProps) {
   const [scrolled, setScrolled] = useState(false)
+  const initial = (userName || 'P').charAt(0).toUpperCase()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -48,12 +62,32 @@ export default function GlassHeader({ onMenu, authed, onLogin }: GlassHeaderProp
           </div>
         </Link>
 
-        <div className="flex items-center gap-6">
-          <span className="hidden md:inline-block text-xs font-bold tracking-[0.2em] text-amber-300/80 uppercase animate-pulse">
+        <div className="flex items-center gap-4 sm:gap-6">
+          <span className="hidden lg:inline-block text-xs font-bold tracking-[0.2em] text-amber-300/80 uppercase animate-pulse">
             BETTER, TOGETHER.
           </span>
 
-          {!authed && (
+          <button
+            onClick={onTopUp}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-extrabold rounded-lg shadow-[0_0_20px_rgba(245,158,11,0.35)] transition-all"
+          >
+            <Coins className="w-3.5 h-3.5" />
+            NẠP TIỀN
+          </button>
+
+          {authed && onPortal ? (
+            <button
+              onClick={onPortal}
+              className="group inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white/10 border border-amber-400/35 hover:bg-amber-400/15 hover:border-amber-400/70 text-white text-xs font-bold transition-all shadow-[0_0_18px_rgba(245,158,11,0.12)]"
+            >
+              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-[11px] font-black text-slate-950">
+                {initial}
+                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#0B0E14]" />
+              </span>
+              <span className="hidden sm:inline tracking-wide">{portalLabel}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-amber-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </button>
+          ) : (
             <button
               onClick={onLogin}
               className="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs font-bold rounded-lg transition-all"
