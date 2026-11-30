@@ -281,6 +281,209 @@ export interface WalletTopUpResponse {
   transactionId: string
 }
 
+// ─── Player Game Stats & Matches ────────────────────────────────
+
+export interface PlayerBestChapterTime {
+  chapterId?: string
+  chapterName?: string
+  scene?: string
+  bestTimeSeconds?: number
+  bestDurationSeconds?: number
+}
+
+export interface PlayerStatsResponse {
+  totalMatches?: number
+  totalGames?: number
+  completedMatches?: number
+  completedGames?: number
+  abandonedMatches?: number
+  abandonedGames?: number
+  cancelledMatches?: number
+  completionRate?: number
+  totalOnlineSeconds?: number
+  totalPlaytimeSeconds?: number
+  totalPlaytimeMin?: number
+  bestTimes?: PlayerBestChapterTime[]
+  chapterBestTimes?: PlayerBestChapterTime[]
+}
+
+export interface PlayerMatchItem {
+  id?: string
+  sessionId?: string
+  matchId?: string
+  lobbyCode?: string
+  chapterId?: string
+  chapterName?: string
+  scene?: string
+  role?: string
+  partnerUsername?: string
+  partnerDisplayName?: string
+  status?: string
+  startedAt?: string
+  endedAt?: string
+  createdAt?: string
+  durationSeconds?: number
+  totalDurationSeconds?: number
+  durationMin?: number
+  totalScore?: number
+  score?: number
+}
+
+export interface PlayerMatchesResponse {
+  items?: PlayerMatchItem[]
+  matches?: PlayerMatchItem[]
+  data?: PlayerMatchItem[]
+  totalCount?: number
+  total?: number
+  page?: number
+  limit?: number
+  pageSize?: number
+  totalPages?: number
+}
+
+export interface MatchChapterDetail {
+  chapterId?: string
+  chapterName?: string
+  name?: string
+  scene?: string
+  orderIndex?: number
+  status?: string
+  durationSeconds?: number
+  timeSeconds?: number
+  startedAt?: string
+  endedAt?: string
+  stats?: Record<string, unknown>
+  metrics?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+export interface MatchQuestDetail {
+  questId?: string
+  id?: string
+  name?: string
+  title?: string
+  chapterId?: string
+  chapterName?: string
+  status?: string
+  completed?: boolean
+  isCompleted?: boolean
+  completedAt?: string
+  progress?: number
+  target?: number
+  [key: string]: unknown
+}
+
+export interface PlayerMatchDetailResponse {
+  id?: string
+  sessionId?: string
+  matchId?: string
+  lobbyCode?: string
+  status?: string
+  role?: string
+  startedAt?: string
+  endedAt?: string
+  durationSeconds?: number
+  totalDurationSeconds?: number
+  fullGameDurationSeconds?: number
+  dad?: RankingPairPlayer
+  child?: RankingPairPlayer
+  dadUsername?: string
+  childUsername?: string
+  chapters?: MatchChapterDetail[]
+  stages?: MatchChapterDetail[]
+  chapterStats?: MatchChapterDetail[]
+  totals?: Record<string, unknown>
+  totalStats?: Record<string, unknown>
+  summary?: Record<string, unknown>
+  stats?: Record<string, unknown>
+  quests?: MatchQuestDetail[]
+  questProgress?: MatchQuestDetail[]
+  [key: string]: unknown
+}
+
+export interface RankingPairPlayer {
+  accountId?: string
+  userId?: string
+  username?: string
+  displayName?: string
+  avatarUrl?: string
+}
+
+export interface RankingEntry {
+  rank?: number
+  dad?: RankingPairPlayer
+  child?: RankingPairPlayer
+  dadUsername?: string
+  dadDisplayName?: string
+  childUsername?: string
+  childDisplayName?: string
+  bestTimeSeconds?: number
+  durationSeconds?: number
+  totalTimeSeconds?: number
+  timeSeconds?: number
+  achievedAt?: string
+  completedAt?: string
+  endedAt?: string
+  sessionId?: string
+}
+
+export interface RankingChapterInfo {
+  chapterId: string
+  scene: string
+  name: string
+  orderIndex: number
+}
+
+export interface RankingOverviewChapter extends RankingChapterInfo {
+  totalPairs: number
+  top: RankingEntry[]
+}
+
+export interface RankingOverviewResponse {
+  fullGame: {
+    totalPairs: number
+    top: RankingEntry[]
+  }
+  chapters: RankingOverviewChapter[]
+}
+
+export interface RankingPaginatedResponse {
+  type: 'fullGame' | 'chapter' | string
+  chapters?: RankingChapterInfo[]
+  chapter?: RankingChapterInfo
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  items: RankingEntry[]
+}
+
+export interface PlayerRankingMeEntry {
+  rank?: number | null
+  totalPairs?: number
+  bestTimeSeconds?: number | null
+  durationSeconds?: number | null
+  dad?: RankingPairPlayer
+  child?: RankingPairPlayer
+  dadUsername?: string
+  childUsername?: string
+  partnerUsername?: string | null
+  role?: string | null
+  chapterId?: string
+  scene?: string
+  name?: string
+}
+
+export interface PlayerRankingMeResponse {
+  fullGame?: PlayerRankingMeEntry | null
+  chapters?: PlayerRankingMeEntry[]
+  fullGameRank?: number | null
+  rank?: number | null
+  bestTimeSeconds?: number | null
+  partnerUsername?: string | null
+  role?: string | null
+}
+
 // ─── API Helpers ────────────────────────────────────────────────
 
 export interface PaginatedResponse<T> {
