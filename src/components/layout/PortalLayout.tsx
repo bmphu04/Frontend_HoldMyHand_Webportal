@@ -1,10 +1,11 @@
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores'
 import {
   Home,
   User,
   History,
   Gamepad2,
+  Coins,
 } from 'lucide-react'
 import { useState } from 'react'
 import Sidebar from './Sidebar'
@@ -26,6 +27,7 @@ export default function PortalLayout() {
     { path: '/portal/profile', label: 'Hồ sơ', icon: User },
     { path: '/portal/history', label: 'Lịch sử chơi', icon: History },
     { path: '/portal/lobby', label: 'Sảnh chờ', icon: Gamepad2 },
+    { path: '/transaction', label: 'Nạp tiền', icon: Coins },
   ]
 
   return (
@@ -33,12 +35,12 @@ export default function PortalLayout() {
       <CosmicBackground />
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-amber-500/15 bg-[#0a0805]/80 px-4 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2 group">
           <img src="/logo.jpg" alt="Hold My Hand" className="h-8 w-8 rounded-lg object-cover" />
-          <span className="text-xs font-extrabold tracking-wide text-white">
+          <span className="text-xs font-extrabold tracking-wide text-white group-hover:text-amber-300 transition-colors">
             HOLD MY HAND
           </span>
-        </div>
+        </Link>
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}

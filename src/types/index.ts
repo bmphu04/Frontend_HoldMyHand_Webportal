@@ -246,6 +246,41 @@ export interface QuestRewards {
   gold?: number
 }
 
+// ─── Wallet & Top-Up ────────────────────────────────────────────
+
+export interface WalletPackage {
+  packageId: string
+  name: string
+  amountVnd: number
+  coins: number
+  bonusCoins?: number
+  isActive: boolean
+  sortOrder: number
+}
+
+export interface WalletPackagesResponse {
+  packages: WalletPackage[]
+  sandboxEnabled?: boolean
+}
+
+export interface WalletBalanceResponse {
+  balance?: number
+  coins?: number
+  coinBalance?: number
+  packages?: WalletPackage[]
+  sandboxEnabled?: boolean
+}
+
+export interface WalletTopUpRequest {
+  packageId: string
+  requestId: string
+}
+
+export interface WalletTopUpResponse {
+  coins: number
+  transactionId: string
+}
+
 // ─── API Helpers ────────────────────────────────────────────────
 
 export interface PaginatedResponse<T> {

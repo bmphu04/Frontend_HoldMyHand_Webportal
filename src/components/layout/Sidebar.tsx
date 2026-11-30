@@ -38,7 +38,7 @@ export default function Sidebar({
     item.exact
       ? location.pathname === item.path
       : location.pathname === item.path ||
-        (item.path !== '/' && location.pathname.startsWith(item.path))
+      (item.path !== '/' && location.pathname.startsWith(item.path))
 
   const initials = (
     user?.displayName ||
@@ -67,9 +67,8 @@ export default function Sidebar({
         transformStyle: 'preserve-3d',
         transition: 'transform 0.4s ease-out',
       }}
-      className={`relative z-40 flex h-screen shrink-0 flex-col self-stretch border-r border-amber-500/15 bg-gradient-to-b from-[#0a0a0a] via-[#0d0a05] to-[#0a0a0a] transition-[width] duration-300 ease-out ${
-        collapsed ? 'w-[76px]' : 'w-[260px]'
-      }`}
+      className={`relative z-40 flex h-screen shrink-0 flex-col self-stretch border-r border-amber-500/15 bg-gradient-to-b from-[#0a0a0a] via-[#0d0a05] to-[#0a0a0a] transition-[width] duration-300 ease-out ${collapsed ? 'w-[76px]' : 'w-[260px]'
+        }`}
     >
       {/* Cinematic backdrop layer */}
       <div
@@ -99,23 +98,30 @@ export default function Sidebar({
       </div>
 
       <div className="relative flex h-16 items-center gap-3 border-b border-amber-500/15 px-4">
-        <div className="relative shrink-0 group">
-          <div className="relative h-10 w-10 overflow-hidden rounded-xl ring-1 ring-amber-300/40 shadow-[0_0_24px_rgba(251,191,36,0.35)] animate-float">
-            <img src="/logo.jpg" alt="Hold My Hand" className="h-full w-full object-cover" />
-            <span className="absolute inset-0 rounded-xl border border-amber-400/30 animate-radar pointer-events-none" />
+        <Link
+          to="/"
+          onClick={onNavigate}
+          title="Về trang chủ"
+          className="flex min-w-0 flex-1 items-center gap-3 group"
+        >
+          <div className="relative shrink-0">
+            <div className="relative h-10 w-10 overflow-hidden rounded-xl ring-1 ring-amber-300/40 shadow-[0_0_24px_rgba(251,191,36,0.35)] animate-float group-hover:ring-amber-300/80 transition-all">
+              <img src="/logo.jpg" alt="Hold My Hand" className="h-full w-full object-cover" />
+              <span className="absolute inset-0 rounded-xl border border-amber-400/30 animate-radar pointer-events-none" />
+            </div>
+            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0a0a0a] shadow-[0_0_10px_rgba(52,211,153,0.8)] animate-pulse" />
           </div>
-          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0a0a0a] shadow-[0_0_10px_rgba(52,211,153,0.8)] animate-pulse" />
-        </div>
-        {!collapsed && (
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-extrabold tracking-tight text-white">
-              {brand?.title || 'Hold My Hand'}
-            </p>
-            <p className="mt-0.5 truncate text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300/90">
-              {brand?.subtitle || 'Co-op Portal'}
-            </p>
-          </div>
-        )}
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-extrabold tracking-tight text-white group-hover:text-amber-300 transition-colors">
+                {brand?.title || 'Hold My Hand'}
+              </p>
+              <p className="mt-0.5 truncate text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300/90">
+                {brand?.subtitle || 'Co-op Portal'}
+              </p>
+            </div>
+          )}
+        </Link>
         <button
           type="button"
           aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
@@ -123,9 +129,8 @@ export default function Sidebar({
           className="absolute -right-3 top-20 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-amber-500/30 bg-[#0d0a05] text-amber-300 shadow-[0_0_8px_rgba(243,178,46,0.4)] hover:bg-amber-500/20 hover:text-amber-200 transition-all hover:scale-110"
         >
           <svg
-            className={`h-3 w-3 transition-transform duration-300 ${
-              collapsed ? 'rotate-180' : ''
-            }`}
+            className={`h-3 w-3 transition-transform duration-300 ${collapsed ? 'rotate-180' : ''
+              }`}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -158,11 +163,10 @@ export default function Sidebar({
                 aria-current={active ? 'page' : undefined}
                 title={collapsed ? item.label : undefined}
                 style={{ animationDelay: `${idx * 60}ms` }}
-                className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all duration-300 animate-fadeIn ${
-                  active
-                    ? 'bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-transparent text-white ring-1 ring-amber-400/40 shadow-[0_0_24px_rgba(251,191,36,0.30)]'
-                    : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'
-                }`}
+                className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all duration-300 animate-fadeIn ${active
+                  ? 'bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-transparent text-white ring-1 ring-amber-400/40 shadow-[0_0_24px_rgba(251,191,36,0.30)]'
+                  : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'
+                  }`}
               >
                 {active && (
                   <>
@@ -172,11 +176,10 @@ export default function Sidebar({
                 )}
 
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-300 ${
-                    active
-                      ? 'bg-gradient-to-br from-amber-400 to-yellow-500 text-amber-950 shadow-[0_0_18px_rgba(251,191,36,0.8)]'
-                      : 'bg-white/[0.04] text-slate-400 group-hover:bg-white/[0.08] group-hover:text-white group-hover:scale-110'
-                  }`}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-300 ${active
+                    ? 'bg-gradient-to-br from-amber-400 to-yellow-500 text-amber-950 shadow-[0_0_18px_rgba(251,191,36,0.8)]'
+                    : 'bg-white/[0.04] text-slate-400 group-hover:bg-white/[0.08] group-hover:text-white group-hover:scale-110'
+                    }`}
                 >
                   {Icon ? <Icon className="h-3.5 w-3.5" /> : null}
                 </span>
@@ -188,11 +191,10 @@ export default function Sidebar({
                     </span>
                     {item.count != null && (
                       <span
-                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md transition-colors ${
-                          active
-                            ? 'bg-amber-500/30 text-amber-100 shadow-[0_0_8px_rgba(243,178,46,0.5)]'
-                            : 'bg-white/[0.06] text-slate-300 group-hover:bg-amber-500/10 group-hover:text-amber-200'
-                        }`}
+                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md transition-colors ${active
+                          ? 'bg-amber-500/30 text-amber-100 shadow-[0_0_8px_rgba(243,178,46,0.5)]'
+                          : 'bg-white/[0.06] text-slate-300 group-hover:bg-amber-500/10 group-hover:text-amber-200'
+                          }`}
                       >
                         {item.count}
                       </span>
@@ -248,9 +250,8 @@ export default function Sidebar({
           type="button"
           onClick={onLogout}
           title={collapsed ? 'Đăng xuất' : undefined}
-          className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-400 transition-all hover:bg-rose-500/10 hover:text-rose-300 hover:shadow-[0_0_12px_rgba(244,63,94,0.25)] ${
-            collapsed ? 'justify-center' : ''
-          }`}
+          className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-400 transition-all hover:bg-rose-500/10 hover:text-rose-300 hover:shadow-[0_0_12px_rgba(244,63,94,0.25)] ${collapsed ? 'justify-center' : ''
+            }`}
         >
           <svg
             className="h-4 w-4"

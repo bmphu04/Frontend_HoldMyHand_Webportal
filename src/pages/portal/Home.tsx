@@ -13,6 +13,7 @@ import {
   Play,
   History,
   User as UserIcon,
+  Coins,
 } from 'lucide-react'
 import type { GameHistoryResponse } from '@/types'
 
@@ -127,7 +128,7 @@ export default function PortalHome() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55 }}
-            className="flex gap-3 mt-6"
+            className="flex flex-wrap gap-3 mt-6"
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
@@ -139,6 +140,15 @@ export default function PortalHome() {
                 </span>
                 <Play className="w-4 h-4 relative z-10" />
                 <span className="relative z-10">Vào sảnh chơi</span>
+              </Link>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link
+                to="/transaction"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold rounded-xl shadow-lg shadow-amber-500/25 transition-all"
+              >
+                <Coins className="w-4 h-4" />
+                Nạp tiền
               </Link>
             </motion.div>
             <motion.div whileHover={{ scale: 1.05, x: 2 }} whileTap={{ scale: 0.95 }}>

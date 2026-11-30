@@ -7,6 +7,7 @@ import PortalLayout from './components/layout/PortalLayout'
 import AdminLayout from './components/layout/Layout'
 import ModeratorLayout from './components/layout/ModeratorLayout'
 import { LandingHome, PortalHome, PortalProfile, PortalHistory, PortalLobby } from './pages/portal'
+import { Transaction } from './pages/transaction'
 import AdminDashboard from './pages/admin/Dashboard'
 import AccountManagement from './pages/admin/AccountManagement'
 import AuditLogs from './pages/admin/AuditLogs'
@@ -45,6 +46,9 @@ function App() {
     <Routes>
       {/* Public Game Portal Homepage */}
       <Route path="/" element={<LandingHome />} />
+
+      {/* Public Top-Up / Transaction Page */}
+      <Route path="/transaction" element={<Transaction />} />
 
       {/* Auth routes */}
       <Route path="/login" element={<Login />} />

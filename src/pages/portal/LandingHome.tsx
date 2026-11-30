@@ -16,6 +16,7 @@ import {
   Tv,
   Zap,
   Sparkles,
+  Coins,
 } from 'lucide-react'
 import { notify } from '@/lib/toast'
 import ParticleCanvas from '@/components/landing/ParticleCanvas'
@@ -322,6 +323,19 @@ export default function LandingHome() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
+  const portalPath =
+    user?.role === 'Admin'
+      ? '/admin'
+      : user?.role === 'Moderator'
+        ? '/moderator'
+        : '/portal'
+  const portalLabel =
+    user?.role === 'Admin'
+      ? 'Trang Admin'
+      : user?.role === 'Moderator'
+        ? 'Trang Moderator'
+        : 'Trang Player'
+
   const handleJoinClick = () => {
     if (isAuthenticated) navigate('/portal/lobby')
     else navigate('/login')
@@ -361,7 +375,11 @@ export default function LandingHome() {
       <GlassHeader
         onMenu={() => setMenuOpen(!menuOpen)}
         authed={isAuthenticated}
+        userName={user?.displayName || user?.username}
+        portalLabel={portalLabel}
         onLogin={() => navigate('/login')}
+        onTopUp={() => navigate('/transaction')}
+        onPortal={() => navigate(portalPath)}
       />
 
       {/* Drawer */}
@@ -402,13 +420,38 @@ export default function LandingHome() {
                 </a>
               </motion.div>
             ))}
+            <motion.div
+              initial={{ opacity: 0, x: -40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.34 }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false)
+                  navigate('/transaction')
+                }}
+                className="hover:text-amber-400 transition-colors inline-flex items-center gap-3 text-amber-300"
+              >
+                Nạp tiền
+              </button>
+            </motion.div>
           </nav>
           <div className="w-full px-8 md:px-12 lg:px-16 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/10">
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm text-slate-300">
-                  Chào mừng, {user.displayName || user.username}
+                  Chào mừng, <strong className="text-white">{user.displayName || user.username}</strong>
                 </span>
+                <button
+                  onClick={() => {
+                    setMenuOpen(false)
+                    navigate(portalPath)
+                  }}
+                  className="px-4 py-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 hover:bg-amber-400/25 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors"
+                >
+                  <Gamepad2 className="w-4 h-4" /> Về {portalLabel}
+                </button>
                 <button
                   onClick={() => {
                     logout()
@@ -493,6 +536,17 @@ export default function LandingHome() {
 
               <Mounted delay={0.8}>
                 <div className="flex flex-wrap items-center gap-4 pt-2">
+                  {isAuthenticated && (
+                    <motion.button
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => navigate(portalPath)}
+                      className="inline-flex items-center gap-2 px-5 py-3.5 bg-white text-slate-950 text-sm font-extrabold rounded-xl shadow-[0_0_24px_rgba(255,255,255,0.2)] hover:bg-amber-100 transition-colors"
+                    >
+                      <Gamepad2 className="w-4 h-4" />
+                      Quay lại {portalLabel}
+                    </motion.button>
+                  )}
                   <motion.button
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
@@ -501,6 +555,15 @@ export default function LandingHome() {
                   >
                     <Sparkles className="w-4 h-4 text-amber-300" />
                     Khám phá thế giới
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.94 }}
+                    onClick={() => navigate('/transaction')}
+                    className="inline-flex items-center gap-2 px-5 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-sm font-extrabold rounded-xl shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:from-amber-300 hover:to-orange-400 transition-colors"
+                  >
+                    <Coins className="w-4 h-4" />
+                    Nạp tiền
                   </motion.button>
                 </div>
               </Mounted>
