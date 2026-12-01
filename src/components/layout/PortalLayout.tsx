@@ -1,10 +1,8 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores'
 import {
-  Home,
-  User,
+  BarChart3,
   History,
-  Gamepad2,
   Coins,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -23,10 +21,8 @@ export default function PortalLayout() {
   }
 
   const menuItems = [
-    { path: '/portal', label: 'Trang chủ', icon: Home, exact: true },
-    { path: '/portal/profile', label: 'Hồ sơ', icon: User },
+    { path: '/portal', label: 'Dữ liệu người chơi', icon: BarChart3, exact: true },
     { path: '/portal/history', label: 'Lịch sử chơi', icon: History },
-    { path: '/portal/lobby', label: 'Sảnh chờ', icon: Gamepad2 },
     { path: '/transaction', label: 'Nạp tiền', icon: Coins },
   ]
 

@@ -158,7 +158,7 @@ export default function Login({ initialMode }: AuthProps) {
       notify.success(`Chào mừng ${user.displayName || user.username}!`, 'Đăng nhập thành công')
       if (user.role === 'Admin') navigate('/admin')
       else if (user.role === 'Moderator') navigate('/moderator')
-      else navigate('/portal/lobby')
+      else navigate('/portal')
     } catch (err: any) {
       const message =
         err.response?.status === 401

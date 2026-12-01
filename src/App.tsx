@@ -6,12 +6,14 @@ import Register from './pages/auth/Register'
 import PortalLayout from './components/layout/PortalLayout'
 import AdminLayout from './components/layout/Layout'
 import ModeratorLayout from './components/layout/ModeratorLayout'
-import { LandingHome, PortalHome, PortalProfile, PortalHistory, PortalLobby } from './pages/portal'
+import { LandingHome, PortalHome, PortalHistory } from './pages/portal'
 import { Transaction } from './pages/transaction'
 import AdminDashboard from './pages/admin/Dashboard'
 import AccountManagement from './pages/admin/AccountManagement'
 import AuditLogs from './pages/admin/AuditLogs'
 import ActiveRooms from './pages/admin/ActiveRooms'
+import CoinPackages from './pages/admin/CoinPackages'
+import Transactions from './pages/admin/Transactions'
 import ModDashboard from './pages/moderator/Dashboard'
 import CharacterStats from './pages/moderator/CharacterStats'
 import ChapterManagement from './pages/moderator/ChapterManagement'
@@ -64,9 +66,7 @@ function App() {
         }
       >
         <Route index element={<PortalHome />} />
-        <Route path="profile" element={<PortalProfile />} />
         <Route path="history" element={<PortalHistory />} />
-        <Route path="lobby" element={<PortalLobby />} />
       </Route>
 
       {/* Admin Panel */}
@@ -82,6 +82,8 @@ function App() {
         <Route path="accounts" element={<AccountManagement />} />
         <Route path="audit-logs" element={<AuditLogs />} />
         <Route path="rooms" element={<ActiveRooms />} />
+        <Route path="coin-packages" element={<CoinPackages />} />
+        <Route path="transactions" element={<Transactions />} />
       </Route>
 
       {/* Moderator Panel */}
