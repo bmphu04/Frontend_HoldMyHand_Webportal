@@ -136,6 +136,59 @@ export interface ActiveRoom {
   createdAt: string
 }
 
+export interface LiveRoomPlayer {
+  accountId?: string
+  userId?: string
+  username?: string
+  displayName?: string
+  role?: 'Dad' | 'Child' | string
+}
+
+export interface AdminLiveRoom {
+  id?: string
+  sessionId?: string
+  lobbyCode: string
+  status: string
+  isStale?: boolean
+  stale?: boolean
+  players?: LiveRoomPlayer[]
+  dad?: LiveRoomPlayer | null
+  child?: LiveRoomPlayer | null
+  dadUsername?: string
+  childUsername?: string
+  player1Username?: string
+  player2Username?: string
+  chapterId?: string
+  chapterName?: string
+  currentChapter?: string
+  currentScene?: string
+  scene?: string
+  elapsedSeconds?: number
+  playedSeconds?: number
+  durationSeconds?: number
+  startedAt?: string
+  createdAt?: string
+  lastHeartbeatAt?: string
+  updatedAt?: string
+}
+
+export interface AdminLiveRoomsResponse {
+  rooms?: AdminLiveRoom[]
+  items?: AdminLiveRoom[]
+  activeRooms?: AdminLiveRoom[]
+  playing?: AdminLiveRoom[]
+  waiting?: AdminLiveRoom[]
+  summary?: {
+    total?: number
+    inGame?: number
+    playing?: number
+    waiting?: number
+    stale?: number
+  }
+  timestamp?: string
+  serverTime?: string
+}
+
 // ─── Lobby ──────────────────────────────────────────────────────
 
 export interface Lobby {
@@ -256,6 +309,24 @@ export interface WalletPackage {
   bonusCoins?: number
   isActive: boolean
   sortOrder: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface CreateCoinPackageRequest {
+  packageId: string
+  name: string
+  amountVnd: number
+  coins: number
+  sortOrder: number
+}
+
+export interface UpdateCoinPackageRequest {
+  name?: string
+  amountVnd?: number
+  coins?: number
+  sortOrder?: number
+  isActive?: boolean
 }
 
 export interface WalletPackagesResponse {
