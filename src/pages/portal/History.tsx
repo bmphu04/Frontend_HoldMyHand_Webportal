@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { gameApi } from '@/api'
 import {
@@ -442,17 +441,9 @@ export default function PortalHistory() {
             </p>
             <p className="text-xs text-slate-500 mt-1">
               {statusFilter === 'ALL'
-                ? 'Hãy vào sảnh chờ để tạo hoặc tham gia phòng chơi cùng bạn bè.'
+                ? 'Hãy mở game và ghép đội cùng bạn bè để bắt đầu hành trình.'
                 : 'Thử chuyển sang bộ lọc trạng thái khác.'}
             </p>
-            {statusFilter === 'ALL' && (
-              <Link
-                to="/portal/lobby"
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold"
-              >
-                Vào sảnh chờ
-              </Link>
-            )}
           </div>
         ) : (
           <div className="divide-y divide-white/[0.06]">

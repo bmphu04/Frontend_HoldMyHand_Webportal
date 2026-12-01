@@ -6,7 +6,7 @@ import Register from './pages/auth/Register'
 import PortalLayout from './components/layout/PortalLayout'
 import AdminLayout from './components/layout/Layout'
 import ModeratorLayout from './components/layout/ModeratorLayout'
-import { LandingHome, PortalHome, PortalProfile, PortalHistory, PortalLobby } from './pages/portal'
+import { LandingHome, PortalHome, PortalHistory } from './pages/portal'
 import { Transaction } from './pages/transaction'
 import AdminDashboard from './pages/admin/Dashboard'
 import AccountManagement from './pages/admin/AccountManagement'
@@ -66,9 +66,7 @@ function App() {
         }
       >
         <Route index element={<PortalHome />} />
-        <Route path="profile" element={<PortalProfile />} />
         <Route path="history" element={<PortalHistory />} />
-        <Route path="lobby" element={<PortalLobby />} />
       </Route>
 
       {/* Admin Panel */}

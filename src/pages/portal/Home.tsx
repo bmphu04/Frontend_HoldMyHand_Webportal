@@ -385,7 +385,7 @@ export default function PortalHome() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Hồ sơ <span className="text-amber-400">người chơi</span>
+              Dữ liệu <span className="text-amber-400">người chơi</span>
             </h1>
 
             <p className="text-sm text-slate-300 max-w-md leading-relaxed">
@@ -653,15 +653,8 @@ export default function PortalHome() {
                 Chưa có trận đấu nào gần đây
               </p>
               <p className="text-xs text-slate-500 mt-1 max-w-xs">
-                Tạo phòng hoặc tham gia cùng đồng đội ở Sảnh chờ để bắt đầu hành trình của bạn.
+                Mở game và ghép đội cùng đồng đội để bắt đầu hành trình của bạn.
               </p>
-              <Link
-                to="/portal/lobby"
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-extrabold transition-all"
-              >
-                Vào sảnh chơi
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
             </div>
           ) : (
             <div className="space-y-3 flex-1">

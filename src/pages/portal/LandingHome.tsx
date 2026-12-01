@@ -337,7 +337,7 @@ export default function LandingHome() {
         : 'Trang Player'
 
   const handleJoinClick = () => {
-    if (isAuthenticated) navigate('/portal/lobby')
+    if (isAuthenticated) navigate(portalPath)
     else navigate('/login')
   }
 
@@ -357,7 +357,7 @@ export default function LandingHome() {
         setShowAuthModal(false)
         if (loggedUser.role === 'Admin') navigate('/admin')
         else if (loggedUser.role === 'Moderator') navigate('/moderator')
-        else navigate('/portal/lobby')
+        else navigate('/portal')
       } catch (err: any) {
         notify.error('Tài khoản hoặc mật khẩu không chính xác!', 'Đăng nhập thất bại')
       }
