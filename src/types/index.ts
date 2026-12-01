@@ -352,6 +352,94 @@ export interface WalletTopUpResponse {
   transactionId: string
 }
 
+export type AdminTransactionType = 'ALL' | 'TOP_UP' | 'SKIN_PURCHASE' | string
+
+export interface AdminTransaction {
+  id?: string
+  transactionId?: string
+  type?: AdminTransactionType
+  transactionType?: AdminTransactionType
+  username?: string
+  skinId?: string
+  skinName?: string
+  packageId?: string
+  packageName?: string
+  amountVnd?: number
+  amount?: number
+  coins?: number
+  status?: string
+  createdAt?: string
+  occurredAt?: string
+}
+
+export interface AdminTransactionSummary {
+  totalTransactions?: number
+  totalRevenueVnd?: number
+  totalAmountVnd?: number
+  totalTopUps?: number
+  totalSkinPurchases?: number
+  totalCoins?: number
+}
+
+export interface AdminTransactionsResponse {
+  items: AdminTransaction[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+  summary: AdminTransactionSummary
+}
+
+export interface StoreStatItem {
+  id?: string
+  skinId?: string
+  packageId?: string
+  name?: string
+  skinName?: string
+  packageName?: string
+  purchaseCount?: number
+  count?: number
+  quantity?: number
+  revenueVnd?: number
+  totalAmountVnd?: number
+  coins?: number
+}
+
+export interface AdminStoreStats {
+  skins: StoreStatItem[]
+  packages: StoreStatItem[]
+}
+
+export type RevenueGroupBy = 'day' | 'week' | 'month'
+
+export interface RevenuePoint {
+  period?: string
+  date?: string
+  label?: string
+  revenueVnd?: number
+  revenue?: number
+  amountVnd?: number
+}
+
+export interface TopPayer {
+  username?: string
+  totalVnd?: number
+  revenueVnd?: number
+  amountVnd?: number
+  transactionCount?: number
+  count?: number
+}
+
+export interface AdminRevenueStats {
+  totalRevenueVnd: number
+  arppu: number
+  changePercent: number
+  payingUsers: number
+  chart: RevenuePoint[]
+  topSkins: StoreStatItem[]
+  topPayers: TopPayer[]
+}
+
 // ─── Player Game Stats & Matches ────────────────────────────────
 
 export interface PlayerBestChapterTime {

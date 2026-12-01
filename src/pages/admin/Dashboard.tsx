@@ -15,6 +15,7 @@ import { Link } from 'react-router-dom'
 import { accountsApi } from '@/api'
 import { MagicCard } from '@/components/ui'
 import type { Account, ActiveRoom, ModActionLog } from '@/types'
+import RevenueOverview from './RevenueOverview'
 
 const stats = [
   { key: 'total', glow: 'cyan', icon: Users, label: 'Tổng người chơi', sub: '— Thành viên cộng đồng' },
@@ -119,6 +120,10 @@ export default function AdminDashboard() {
             <span>Làm mới</span>
           </motion.button>
         </div>
+      </motion.div>
+
+      <motion.div variants={itemVariants}>
+        <RevenueOverview />
       </motion.div>
 
       {/* 4 Stat Cards */}

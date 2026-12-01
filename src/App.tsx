@@ -13,6 +13,7 @@ import AccountManagement from './pages/admin/AccountManagement'
 import AuditLogs from './pages/admin/AuditLogs'
 import ActiveRooms from './pages/admin/ActiveRooms'
 import CoinPackages from './pages/admin/CoinPackages'
+import Transactions from './pages/admin/Transactions'
 import ModDashboard from './pages/moderator/Dashboard'
 import CharacterStats from './pages/moderator/CharacterStats'
 import ChapterManagement from './pages/moderator/ChapterManagement'
@@ -84,6 +85,7 @@ function App() {
         <Route path="audit-logs" element={<AuditLogs />} />
         <Route path="rooms" element={<ActiveRooms />} />
         <Route path="coin-packages" element={<CoinPackages />} />
+        <Route path="transactions" element={<Transactions />} />
       </Route>
 
       {/* Moderator Panel */}
