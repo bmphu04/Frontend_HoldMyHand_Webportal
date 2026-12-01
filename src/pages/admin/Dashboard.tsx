@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Users,
@@ -12,14 +12,21 @@ import {
   Lock,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { accountsApi } from '@/api'
+import { accountsApi, adminFinanceApi, roomsApi } from '@/api'
 import { MagicCard } from '@/components/ui'
-import type { Account, ActiveRoom, ModActionLog } from '@/types'
+import type {
+  Account,
+  AdminLiveRoom,
+  AdminLiveRoomsResponse,
+  AdminRevenueStats,
+  ModActionLog,
+  RevenueGroupBy,
+} from '@/types'
 import RevenueOverview from './RevenueOverview'
 
 const stats = [
-  { key: 'total', glow: 'cyan', icon: Users, label: 'Tổng người chơi', sub: '— Thành viên cộng đồng' },
-  { key: 'online', glow: 'emerald', icon: Wifi, label: 'Đang trực tuyến', sub: '— Người chơi đang kết nối' },
+  { key: 'total', glow: 'cyan', icon: Users, label: 'Tổng người chơi', sub: '— Tài khoản vai Player' },
+  { key: 'inMatch', glow: 'emerald', icon: Wifi, label: 'Đang trong trận', sub: '— Người chơi đang ở trong phòng' },
   { key: 'rooms', glow: 'amber', icon: Gamepad2, label: 'Phòng co-op', sub: '— Cuộc hành trình đang diễn ra' },
   { key: 'banned', glow: 'rose', icon: Lock, label: 'Tài khoản bị khóa', sub: '— Cộng đồng được bảo vệ' },
 ]
@@ -48,41 +55,125 @@ const itemVariants = {
   },
 }
 
+function getRoomPairText(room: AdminLiveRoom): string {
+  const dad =
+    room.dad?.displayName ||
+    room.dad?.username ||
+    room.dadUsername ||
+    room.players?.find((p) => (p.role || '').toLowerCase() === 'dad')?.displayName ||
+    room.players?.find((p) => (p.role || '').toLowerCase() === 'dad')?.username ||
+    room.player1Username ||
+    '—'
+  const child =
+    room.child?.displayName ||
+    room.child?.username ||
+    room.childUsername ||
+    room.players?.find((p) => (p.role || '').toLowerCase() === 'child')?.displayName ||
+    room.players?.find((p) => (p.role || '').toLowerCase() === 'child')?.username ||
+    room.player2Username ||
+    '—'
+  return `${dad} & ${child}`
+}
+
 export default function AdminDashboard() {
+  const [groupBy, setGroupBy] = useState<RevenueGroupBy>('month')
+  const [revenue, setRevenue] = useState<AdminRevenueStats | null>(null)
+  const [revenueError, setRevenueError] = useState('')
+  const [revenueLoading, setRevenueLoading] = useState(true)
+
   const [accounts, setAccounts] = useState<Account[]>([])
-  const [rooms, setRooms] = useState<ActiveRoom[]>([])
+  const [rooms, setRooms] = useState<AdminLiveRoom[]>([])
+  const [liveSummary, setLiveSummary] = useState<AdminLiveRoomsResponse['summary']>(undefined)
   const [logs, setLogs] = useState<ModActionLog[]>([])
   const [loading, setLoading] = useState(false)
 
-  const loadData = async () => {
-    setLoading(true)
+  const loadRevenueOnly = useCallback(async (targetGroupBy: RevenueGroupBy) => {
+    setRevenueLoading(true)
+    setRevenueError('')
     try {
-      const [accData, roomData, logData] = await Promise.all([
-        accountsApi.getAll().catch(() => []),
-        accountsApi.getActiveRooms().catch(() => []) as Promise<ActiveRoom[]>,
-        accountsApi.getLogs().catch(() => []),
-      ])
-      setAccounts(accData)
-      setRooms(roomData)
-      setLogs(logData.slice(0, 8))
-    } catch (e) {
-      console.error(e)
+      setRevenue(await adminFinanceApi.getRevenue(targetGroupBy))
+    } catch {
+      setRevenueError('Không thể tải thống kê doanh thu.')
     } finally {
-      setLoading(false)
+      setRevenueLoading(false)
     }
-  }
-
-  useEffect(() => {
-    loadData()
   }, [])
 
-  const totalPlayers = accounts.length
-  const onlinePlayers = accounts.filter((a) => a.isActive && !a.isBanned).length
+  // Fetch all 4 APIs in parallel on mount & on manual refresh
+  const loadData = useCallback(async (targetGroupBy: RevenueGroupBy) => {
+    setLoading(true)
+    setRevenueLoading(true)
+    setRevenueError('')
+    try {
+      const [revRes, liveRes, accRes, logRes] = await Promise.allSettled([
+        adminFinanceApi.getRevenue(targetGroupBy),
+        roomsApi.getLiveRooms(),
+        accountsApi.getAll(),
+        accountsApi.getLogs(),
+      ])
+
+      if (revRes.status === 'fulfilled') {
+        setRevenue(revRes.value)
+      } else {
+        setRevenueError('Không thể tải thống kê doanh thu.')
+      }
+
+      if (liveRes.status === 'fulfilled') {
+        setRooms(liveRes.value.rooms)
+        setLiveSummary(liveRes.value.summary)
+      }
+
+      if (accRes.status === 'fulfilled') {
+        setAccounts(accRes.value)
+      }
+
+      if (logRes.status === 'fulfilled') {
+        setLogs(logRes.value.slice(0, 5))
+      }
+    } finally {
+      setLoading(false)
+      setRevenueLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadData(groupBy)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Realtime SSE stream for live rooms (GET /api/admin/rooms/live/stream)
+  useEffect(() => {
+    const unsubscribe = roomsApi.subscribeLiveRooms({
+      onData: (data) => {
+        setRooms(data.rooms)
+        if (data.summary) setLiveSummary(data.summary)
+      },
+    })
+    return () => unsubscribe()
+  }, [])
+
+  const handleGroupByChange = (next: RevenueGroupBy) => {
+    setGroupBy(next)
+    void loadRevenueOnly(next)
+  }
+
+  const totalPlayers =
+    revenue?.totalPlayers ?? accounts.filter((a) => a.role === 'Player').length
+  const playersInRooms =
+    liveSummary?.playersInRooms ??
+    rooms.reduce((sum, r) => sum + (r.players?.length || (r.child || r.childUsername || r.player2Username ? 2 : 1)), 0)
+  const inGameRooms =
+    liveSummary?.inGame ??
+    rooms.filter((r) => {
+      const s = (r.status || '').toLowerCase()
+      return s === 'ingame' || s === 'active' || s === 'playing'
+    }).length
   const bannedPlayers = accounts.filter((a) => a.isBanned).length
+
   const values: Record<string, number> = {
     total: totalPlayers,
-    online: onlinePlayers,
-    rooms: rooms.length,
+    inMatch: playersInRooms,
+    rooms: inGameRooms,
     banned: bannedPlayers,
   }
 
@@ -110,7 +201,7 @@ export default function AdminDashboard() {
             <span>Vừa cập nhật</span>
           </div>
           <motion.button
-            onClick={loadData}
+            onClick={() => void loadData(groupBy)}
             disabled={loading}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.95 }}
@@ -123,7 +214,14 @@ export default function AdminDashboard() {
       </motion.div>
 
       <motion.div variants={itemVariants}>
-        <RevenueOverview />
+        <RevenueOverview
+          groupBy={groupBy}
+          onGroupByChange={handleGroupByChange}
+          data={revenue}
+          loading={revenueLoading}
+          error={revenueError}
+          onRefresh={() => void loadRevenueOnly(groupBy)}
+        />
       </motion.div>
 
       {/* 4 Stat Cards */}
@@ -285,23 +383,29 @@ export default function AdminDashboard() {
                   <div className="space-y-2">
                     {rooms.slice(0, 4).map((room, i) => (
                       <motion.div
-                        key={room.lobbyCode}
+                        key={room.sessionId || room.id || `${room.lobbyCode}-${i}`}
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.5 + i * 0.08 }}
                         whileHover={{ x: 4 }}
                         className="p-3 rounded-lg bg-slate-900/60 border border-slate-800 flex items-center justify-between text-xs hover:border-amber-400/30 transition-colors"
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="font-mono text-amber-400 font-bold bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-amber-400 font-bold bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20 shrink-0">
                             {room.lobbyCode}
                           </span>
-                          <span className="text-slate-300">
-                            {room.player1Username || '-'} vs {room.player2Username || '-'}
+                          <span className="text-slate-300 truncate">
+                            {getRoomPairText(room)}
                           </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
-                          {room.status}
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${
+                            room.isStale || room.stale
+                              ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                              : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                          }`}
+                        >
+                          {room.isStale || room.stale ? 'Stale' : room.status}
                         </span>
                       </motion.div>
                     ))}

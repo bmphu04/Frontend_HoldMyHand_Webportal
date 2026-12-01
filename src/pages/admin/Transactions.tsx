@@ -243,11 +243,35 @@ export default function Transactions() {
                 return (
                   <tr key={`${getTransactionId(item)}-${index}`} className="hover:bg-white/[0.025]">
                     <td className="max-w-40 truncate px-5 py-3 font-mono text-slate-400" title={getTransactionId(item)}>{getTransactionId(item)}</td>
-                    <td className="px-4 py-3 font-semibold text-white">{item.username ?? '—'}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        {item.account?.avatarUrl ? (
+                          <img
+                            src={item.account.avatarUrl}
+                            alt=""
+                            className="h-7 w-7 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-400/10 text-[10px] font-bold text-amber-300">
+                            {(item.account?.displayName ?? item.account?.username ?? item.displayName ?? item.username ?? '?').charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-white">
+                            {item.account?.displayName ?? item.displayName ?? item.account?.username ?? item.username ?? '—'}
+                          </p>
+                          {item.account?.displayName && item.account.username && (
+                            <p className="truncate text-[10px] text-slate-500">@{item.account.username}</p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
                     <td className="px-4 py-3"><span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-1 text-[10px] font-semibold text-amber-300">{typeLabel(type)}</span></td>
                     <td className="px-4 py-3">{content}</td>
                     <td className="px-4 py-3 text-right font-semibold text-amber-300">{formatVnd(item.amountVnd ?? item.amount ?? 0)}</td>
-                    <td className="px-4 py-3 text-right text-emerald-300">{(item.coins ?? 0).toLocaleString('vi-VN')}</td>
+                    <td className={`px-4 py-3 text-right ${(item.coins ?? item.amount ?? 0) < 0 ? 'text-rose-300' : 'text-emerald-300'}`}>
+                      {(item.coins ?? item.amount ?? 0).toLocaleString('vi-VN')}
+                    </td>
                     <td className="whitespace-nowrap px-5 py-3 text-slate-500">{time ? new Date(time).toLocaleString('vi-VN') : '—'}</td>
                   </tr>
                 )

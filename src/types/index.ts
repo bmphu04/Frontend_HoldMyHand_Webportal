@@ -184,6 +184,7 @@ export interface AdminLiveRoomsResponse {
     playing?: number
     waiting?: number
     stale?: number
+    playersInRooms?: number
   }
   timestamp?: string
   serverTime?: string
@@ -359,7 +360,14 @@ export interface AdminTransaction {
   transactionId?: string
   type?: AdminTransactionType
   transactionType?: AdminTransactionType
+  displayName?: string
   username?: string
+  account?: {
+    accountId?: string
+    username?: string
+    displayName?: string
+    avatarUrl?: string | null
+  } | null
   skinId?: string
   skinName?: string
   packageId?: string
@@ -403,6 +411,7 @@ export interface StoreStatItem {
   revenueVnd?: number
   totalAmountVnd?: number
   coins?: number
+  purchases?: number
 }
 
 export interface AdminStoreStats {
@@ -423,6 +432,7 @@ export interface RevenuePoint {
 
 export interface TopPayer {
   username?: string
+  displayName?: string
   totalVnd?: number
   revenueVnd?: number
   amountVnd?: number
@@ -433,8 +443,9 @@ export interface TopPayer {
 export interface AdminRevenueStats {
   totalRevenueVnd: number
   arppu: number
-  changePercent: number
+  changePercent: number | null
   payingUsers: number
+  totalPlayers?: number
   chart: RevenuePoint[]
   topSkins: StoreStatItem[]
   topPayers: TopPayer[]

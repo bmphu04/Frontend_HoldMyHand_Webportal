@@ -88,14 +88,43 @@ export const adminFinanceApi = {
       params: { groupBy },
     })
     const root = unwrap(response.data)
+    const summary = isRecord(root.summary) ? root.summary : {}
+    const growthPercent = isRecord(root.growthPercent) ? root.growthPercent : {}
+
+    const rawGrowth =
+      growthPercent.revenueVnd !== undefined
+        ? growthPercent.revenueVnd
+        : root.changePercent ?? root.percentChange ?? root.comparisonPercent
+    const changePercent =
+      rawGrowth === null || rawGrowth === undefined || rawGrowth === ''
+        ? null
+        : Number.isFinite(Number(rawGrowth))
+          ? Number(rawGrowth)
+          : null
+
+    const rawTotalPlayers = summary.totalPlayers ?? root.totalPlayers
+    const totalPlayers =
+      rawTotalPlayers !== undefined && rawTotalPlayers !== null && Number.isFinite(Number(rawTotalPlayers))
+        ? Number(rawTotalPlayers)
+        : undefined
+
     return {
-      totalRevenueVnd: asNumber(root.totalRevenueVnd ?? root.revenueVnd ?? root.totalRevenue),
-      arppu: asNumber(root.arppu ?? root.averageRevenuePerPayingUser),
-      changePercent: asNumber(root.changePercent ?? root.percentChange ?? root.comparisonPercent),
-      payingUsers: asNumber(root.payingUsers ?? root.payingUserCount),
-      chart: asArray<RevenuePoint>(root.chart ?? root.series ?? root.periods ?? root.revenueByPeriod),
+      totalRevenueVnd: asNumber(
+        summary.revenueVnd ?? root.totalRevenueVnd ?? root.revenueVnd ?? root.totalRevenue
+      ),
+      arppu: asNumber(
+        summary.arppuVnd ?? summary.arppu ?? root.arppu ?? root.averageRevenuePerPayingUser
+      ),
+      changePercent,
+      payingUsers: asNumber(summary.payingUsers ?? root.payingUsers ?? root.payingUserCount),
+      totalPlayers,
+      chart: asArray<RevenuePoint>(
+        root.timeseries ?? root.chart ?? root.series ?? root.periods ?? root.revenueByPeriod
+      ),
       topSkins: asArray<StoreStatItem>(root.topSkins ?? root.skins),
-      topPayers: asArray<TopPayer>(root.topPayers ?? root.topUsers ?? root.payers),
+      topPayers: asArray<TopPayer>(
+        root.topSpenders ?? root.topPayers ?? root.topUsers ?? root.payers
+      ),
     }
   },
 }

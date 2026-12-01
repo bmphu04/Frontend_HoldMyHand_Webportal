@@ -4,26 +4,35 @@ import type { ActiveRoom, AdminLiveRoom, AdminLiveRoomsResponse } from '@/types'
 
 export type LiveRoomsStreamState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
 
+export interface NormalizedLiveRoomsData {
+  rooms: AdminLiveRoom[]
+  summary?: AdminLiveRoomsResponse['summary']
+  timestamp?: string
+}
+
 export function normalizeLiveRoomsPayload(
   payload: AdminLiveRoomsResponse | AdminLiveRoom[] | null | undefined
-): { rooms: AdminLiveRoom[]; timestamp?: string } {
+): NormalizedLiveRoomsData {
   if (!payload) return { rooms: [] }
   if (Array.isArray(payload)) return { rooms: payload }
 
+  const timestamp = payload.timestamp || payload.serverTime
+  const summary = payload.summary
+
   if (Array.isArray(payload.rooms)) {
-    return { rooms: payload.rooms, timestamp: payload.timestamp || payload.serverTime }
+    return { rooms: payload.rooms, summary, timestamp }
   }
   if (Array.isArray(payload.items)) {
-    return { rooms: payload.items, timestamp: payload.timestamp || payload.serverTime }
+    return { rooms: payload.items, summary, timestamp }
   }
   if (Array.isArray(payload.activeRooms)) {
-    return { rooms: payload.activeRooms, timestamp: payload.timestamp || payload.serverTime }
+    return { rooms: payload.activeRooms, summary, timestamp }
   }
 
   const combined: AdminLiveRoom[] = []
   if (Array.isArray(payload.playing)) combined.push(...payload.playing)
   if (Array.isArray(payload.waiting)) combined.push(...payload.waiting)
-  return { rooms: combined, timestamp: payload.timestamp || payload.serverTime }
+  return { rooms: combined, summary, timestamp }
 }
 
 function buildApiUrl(path: string): string {
@@ -42,7 +51,7 @@ export const roomsApi = {
    * GET /api/admin/rooms/live
    * Snapshot of currently playing and waiting co-op rooms (including stale flag).
    */
-  getLiveRooms: async (): Promise<{ rooms: AdminLiveRoom[]; timestamp?: string }> => {
+  getLiveRooms: async (): Promise<NormalizedLiveRoomsData> => {
     const response = await api.get<AdminLiveRoomsResponse | AdminLiveRoom[]>(
       '/api/admin/rooms/live'
     )
@@ -54,7 +63,7 @@ export const roomsApi = {
    * Automatically reconnects when Vercel closes the stream (~50s) or on transient errors.
    */
   subscribeLiveRooms: (options: {
-    onData: (data: { rooms: AdminLiveRoom[]; timestamp?: string }) => void
+    onData: (data: NormalizedLiveRoomsData) => void
     onStateChange?: (state: LiveRoomsStreamState) => void
     onError?: (message: string) => void
   }): (() => void) => {
