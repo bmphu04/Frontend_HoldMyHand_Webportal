@@ -1,10 +1,12 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  BarChart3,
   ChevronLeft,
   ChevronRight,
   Coins,
   Filter,
   Flame,
+  PieChart,
   RefreshCw,
   RotateCcw,
   Search,
@@ -92,6 +94,46 @@ export default function PurchaseTransactions() {
   const bySkin = summary?.bySkin ?? []
   const totalPages = Math.max(1, result?.totalPages ?? 1)
 
+  const analytics = useMemo(() => {
+    const maxCount = Math.max(1, ...bySkin.map((s) => s.count))
+    let dadCount = 0
+    let dadCoins = 0
+    let childCount = 0
+    let childCoins = 0
+    bySkin.forEach((s) => {
+      if ((s.role || '').toLowerCase() === 'dad') {
+        dadCount += s.count
+        dadCoins += s.coinsSpent
+      } else {
+        childCount += s.count
+        childCoins += s.coinsSpent
+      }
+    })
+    const totalRoleCount = dadCount + childCount
+    const dadPct = totalRoleCount > 0 ? Math.round((dadCount / totalRoleCount) * 100) : 0
+    const childPct = totalRoleCount > 0 ? 100 - dadPct : 0
+    const avgCoinsPerPurchase =
+      summary && summary.purchaseCount > 0
+        ? Math.round(summary.coinsSpent / summary.purchaseCount)
+        : 0
+    const avgPurchasesPerBuyer =
+      summary && summary.uniqueBuyers > 0
+        ? (summary.purchaseCount / summary.uniqueBuyers).toFixed(1)
+        : '0'
+
+    return {
+      maxCount,
+      dadCount,
+      dadCoins,
+      childCount,
+      childCoins,
+      dadPct,
+      childPct,
+      avgCoinsPerPurchase,
+      avgPurchasesPerBuyer,
+    }
+  }, [bySkin, summary])
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -150,6 +192,160 @@ export default function PurchaseTransactions() {
           </p>
           <p className="mt-1 text-xs text-slate-500">Tài khoản đã mua ít nhất 1 skin</p>
         </MagicCard>
+      </div>
+
+      {/* Dashboard Analytics Panel */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        {/* Left: Top Skins Horizontal Bar Chart */}
+        <div className="xl:col-span-7 rounded-xl bg-[#0d111a]/90 border border-slate-800/80 p-5">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-slate-400" />
+                Biểu đồ Top Skin bán chạy
+              </h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Bấm vào từng thanh để lọc lịch sử theo skin tương ứng
+              </p>
+            </div>
+            <span className="text-[11px] font-mono text-slate-500">
+              Top {Math.min(6, bySkin.length)}
+            </span>
+          </div>
+
+          {bySkin.length === 0 ? (
+            <div className="h-44 flex items-center justify-center text-xs text-slate-500">
+              Chưa có dữ liệu mua skin để vẽ biểu đồ.
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {bySkin.slice(0, 6).map((skin, idx) => {
+                const widthPct = Math.max(8, Math.round((skin.count / analytics.maxCount) * 100))
+                return (
+                  <button
+                    key={skin.skinId}
+                    type="button"
+                    onClick={() => {
+                      const next = { ...draft, skinId: skin.skinId }
+                      setDraft(next)
+                      setFilters(next)
+                      setPage(1)
+                    }}
+                    className="w-full text-left group space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono font-semibold text-slate-500">#{idx + 1}</span>
+                        <span className="font-medium text-slate-200 group-hover:text-white truncate transition-colors">
+                          {skin.skinName || skin.skinId}
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 border border-white/10 font-medium shrink-0">
+                          {skin.role || '—'}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                        <strong className="text-slate-100">{skin.count}</strong> lượt ·{' '}
+                        <strong className="text-amber-300/90">
+                          {skin.coinsSpent.toLocaleString('vi-VN')}
+                        </strong>{' '}
+                        Coins
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-800/90 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-amber-400/75 group-hover:bg-amber-400 transition-all duration-500"
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Role Split (Dad vs Child) + Averages */}
+        <div className="xl:col-span-5 rounded-xl bg-[#0d111a]/90 border border-slate-800/80 p-5 flex flex-col justify-between gap-5">
+          <div>
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <PieChart className="w-4 h-4 text-slate-400" />
+              Tỉ trọng theo loại Skin (Dad / Child)
+            </h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Phân bổ lượt mua và lượng Coins tiêu thụ giữa 2 nhân vật
+            </p>
+
+            {/* Segmented Ratio Bar */}
+            <div className="mt-4">
+              <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
+                {analytics.dadCount + analytics.childCount > 0 ? (
+                  <>
+                    <div
+                      className="h-full bg-amber-400/80 transition-all duration-500"
+                      style={{ width: `${analytics.dadPct}%` }}
+                      title={`Dad: ${analytics.dadPct}%`}
+                    />
+                    <div
+                      className="h-full bg-slate-500 transition-all duration-500"
+                      style={{ width: `${analytics.childPct}%` }}
+                      title={`Child: ${analytics.childPct}%`}
+                    />
+                  </>
+                ) : null}
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg bg-white/[0.025] border border-slate-800">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-slate-200">
+                      <span className="w-2 h-2 rounded-full bg-amber-400/80" />
+                      Dad
+                    </span>
+                    <span className="font-mono font-semibold text-slate-300">{analytics.dadPct}%</span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-white font-mono">
+                    {analytics.dadCount.toLocaleString('vi-VN')} lượt
+                  </p>
+                  <p className="text-[11px] text-slate-400 font-mono">
+                    {analytics.dadCoins.toLocaleString('vi-VN')} Coins
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-lg bg-white/[0.025] border border-slate-800">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-slate-200">
+                      <span className="w-2 h-2 rounded-full bg-slate-500" />
+                      Child
+                    </span>
+                    <span className="font-mono font-semibold text-slate-300">{analytics.childPct}%</span>
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-white font-mono">
+                    {analytics.childCount.toLocaleString('vi-VN')} lượt
+                  </p>
+                  <p className="text-[11px] text-slate-400 font-mono">
+                    {analytics.childCoins.toLocaleString('vi-VN')} Coins
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Micro Metrics */}
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-800/80">
+            <div>
+              <p className="text-[11px] text-slate-500">TB Coins / lượt mua</p>
+              <p className="text-lg font-bold text-white font-mono mt-0.5">
+                {analytics.avgCoinsPerPurchase.toLocaleString('vi-VN')}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] text-slate-500">TB lượt / người mua</p>
+              <p className="text-lg font-bold text-white font-mono mt-0.5">
+                {analytics.avgPurchasesPerBuyer}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Best-selling Skins Table (summary.bySkin) */}
