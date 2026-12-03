@@ -581,16 +581,19 @@ export interface RankingPairPlayer {
 
 export interface RankingEntry {
   rank?: number
+  pairKey?: string
   dad?: RankingPairPlayer
   child?: RankingPairPlayer
   dadUsername?: string
   dadDisplayName?: string
   childUsername?: string
   childDisplayName?: string
+  bestTimeSec?: number
   bestTimeSeconds?: number
   durationSeconds?: number
   totalTimeSeconds?: number
   timeSeconds?: number
+  clears?: number
   achievedAt?: string
   completedAt?: string
   endedAt?: string
@@ -631,6 +634,7 @@ export interface RankingPaginatedResponse {
 export interface PlayerRankingMeEntry {
   rank?: number | null
   totalPairs?: number
+  bestTimeSec?: number | null
   bestTimeSeconds?: number | null
   durationSeconds?: number | null
   dad?: RankingPairPlayer
@@ -649,6 +653,7 @@ export interface PlayerRankingMeResponse {
   chapters?: PlayerRankingMeEntry[]
   fullGameRank?: number | null
   rank?: number | null
+  bestTimeSec?: number | null
   bestTimeSeconds?: number | null
   partnerUsername?: string | null
   role?: string | null

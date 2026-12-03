@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores'
 import {
   BarChart3,
   History,
+  Trophy,
   Coins,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -23,6 +24,7 @@ export default function PortalLayout() {
   const menuItems = [
     { path: '/portal', label: 'Dữ liệu người chơi', icon: BarChart3, exact: true },
     { path: '/portal/history', label: 'Lịch sử chơi', icon: History },
+    { path: '/portal/ranking', label: 'Bảng xếp hạng', icon: Trophy },
     { path: '/transaction', label: 'Nạp tiền', icon: Coins },
   ]
 
