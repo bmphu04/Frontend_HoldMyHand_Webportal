@@ -26,28 +26,29 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
       <div className="flex min-h-full items-center justify-center p-4 text-center">
         <Fragment>
           <div
-            className="fixed inset-0 bg-black bg-opacity-25 transition-opacity"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
             onClick={onClose}
           />
           <div
             className={cn(
-              'inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all w-full',
+              'relative z-10 inline-block align-bottom bg-[#0f1320] border border-white/10 rounded-2xl text-left text-slate-100 overflow-hidden shadow-2xl transform transition-all w-full',
               sizeStyles[size],
               className
             )}
           >
             {title && (
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                <h3 className="text-lg font-medium text-gray-900">{title}</h3>
+              <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                <h3 className="text-base font-bold text-white">{title}</h3>
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             )}
-            <div className="px-6 py-4">{children}</div>
+            <div className="px-6 py-5">{children}</div>
           </div>
         </Fragment>
       </div>

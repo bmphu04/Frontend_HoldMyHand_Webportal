@@ -1,6 +1,12 @@
 import api, { queueApiRequest } from '@/lib/api'
 import { useAuthStore } from '@/stores'
-import type { ActiveRoom, AdminLiveRoom, AdminLiveRoomsResponse } from '@/types'
+import type {
+  ActiveRoom,
+  AdminLiveRoom,
+  AdminLiveRoomsResponse,
+  UgsLobbiesResponse,
+  UgsLobby,
+} from '@/types'
 
 export type LiveRoomsStreamState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
 
@@ -45,6 +51,48 @@ export const roomsApi = {
   getActiveRooms: async (): Promise<ActiveRoom[]> => {
     const response = await queueApiRequest(() => api.get<ActiveRoom[]>('/api/admin/lobbies'))
     return response.data
+  },
+
+  /**
+   * GET /api/admin/ugs/lobbies
+   * List online Unity Gaming Services (UGS) lobbies.
+   */
+  getUgsLobbies: async (): Promise<UgsLobby[]> => {
+    const response = await api.get<UgsLobbiesResponse | UgsLobby[]>('/api/admin/ugs/lobbies')
+    const raw = response.data
+    if (Array.isArray(raw)) return raw
+    if (Array.isArray(raw?.lobbies)) return raw.lobbies
+    if (Array.isArray(raw?.results)) return raw.results
+    if (Array.isArray(raw?.items)) return raw.items
+    if (Array.isArray(raw?.data)) return raw.data
+    return []
+  },
+
+  /**
+   * GET /api/admin/ugs/lobbies/{lobbyId}
+   * Get detailed info for a single UGS lobby.
+   */
+  getUgsLobbyDetail: async (lobbyId: string): Promise<UgsLobby> => {
+    const response = await api.get<unknown>(
+      `/api/admin/ugs/lobbies/${encodeURIComponent(lobbyId)}`
+    )
+    const raw = response.data as Record<string, unknown> | null | undefined
+    if (raw && typeof raw === 'object') {
+      if (raw.lobby && typeof raw.lobby === 'object') return raw.lobby as UgsLobby
+      if (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data)) {
+        const inner = raw.data as UgsLobby
+        if (inner.id || inner.lobbyId || inner.name || inner.lobbyCode) return inner
+      }
+    }
+    return (raw ?? {}) as UgsLobby
+  },
+
+  /**
+   * DELETE /api/admin/ugs/lobbies/{lobbyId}
+   * Force close a UGS lobby (returns 204, writes audit log).
+   */
+  forceCloseUgsLobby: async (lobbyId: string): Promise<void> => {
+    await api.delete(`/api/admin/ugs/lobbies/${encodeURIComponent(lobbyId)}`)
   },
 
   /**

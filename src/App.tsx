@@ -6,17 +6,17 @@ import Register from './pages/auth/Register'
 import PortalLayout from './components/layout/PortalLayout'
 import AdminLayout from './components/layout/Layout'
 import ModeratorLayout from './components/layout/ModeratorLayout'
-import { LandingHome, PortalHome, PortalHistory } from './pages/portal'
+import { LandingHome, PortalHome, PortalHistory, PortalRanking } from './pages/portal'
 import { Transaction } from './pages/transaction'
 import AdminDashboard from './pages/admin/Dashboard'
 import AccountManagement from './pages/admin/AccountManagement'
 import AuditLogs from './pages/admin/AuditLogs'
 import ActiveRooms from './pages/admin/ActiveRooms'
 import CoinPackages from './pages/admin/CoinPackages'
-import Transactions from './pages/admin/Transactions'
+import PurchaseTransactions from './pages/admin/PurchaseTransactions'
+import WalletTransactions from './pages/admin/WalletTransactions'
 import ModDashboard from './pages/moderator/Dashboard'
 import CharacterStats from './pages/moderator/CharacterStats'
-import ChapterManagement from './pages/moderator/ChapterManagement'
 import QuestManagement from './pages/moderator/QuestManagement'
 import QuestDetail from './pages/moderator/QuestDetail'
 
@@ -67,6 +67,7 @@ function App() {
       >
         <Route index element={<PortalHome />} />
         <Route path="history" element={<PortalHistory />} />
+        <Route path="ranking" element={<PortalRanking />} />
       </Route>
 
       {/* Admin Panel */}
@@ -83,7 +84,9 @@ function App() {
         <Route path="audit-logs" element={<AuditLogs />} />
         <Route path="rooms" element={<ActiveRooms />} />
         <Route path="coin-packages" element={<CoinPackages />} />
-        <Route path="transactions" element={<Transactions />} />
+        <Route path="purchases" element={<PurchaseTransactions />} />
+        <Route path="wallet-transactions" element={<WalletTransactions />} />
+        <Route path="transactions" element={<Navigate to="/admin/wallet-transactions" replace />} />
       </Route>
 
       {/* Moderator Panel */}
@@ -97,7 +100,6 @@ function App() {
       >
         <Route index element={<ModDashboard />} />
         <Route path="characters" element={<CharacterStats />} />
-        <Route path="chapters" element={<ChapterManagement />} />
         <Route path="quests" element={<QuestManagement />} />
         <Route path="quests/:id" element={<QuestDetail />} />
       </Route>

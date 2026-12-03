@@ -190,6 +190,59 @@ export interface AdminLiveRoomsResponse {
   serverTime?: string
 }
 
+// ─── Admin UGS Lobbies ──────────────────────────────────────────
+
+export interface UgsDataValue {
+  value?: string
+  visibility?: string
+}
+
+export interface UgsLobbyPlayer {
+  id?: string
+  playerId?: string
+  accountId?: string
+  username?: string
+  displayName?: string
+  role?: string
+  isHost?: boolean
+  joined?: string
+  lastUpdated?: string
+  data?: Record<string, UgsDataValue | string | number | boolean | null>
+  [key: string]: unknown
+}
+
+export interface UgsLobby {
+  id?: string
+  lobbyId?: string
+  lobbyCode?: string
+  name?: string
+  hostId?: string
+  maxPlayers?: number
+  availableSlots?: number
+  playerCount?: number
+  playersCount?: number
+  isPrivate?: boolean
+  isLocked?: boolean
+  hasPassword?: boolean
+  status?: string
+  players?: UgsLobbyPlayer[]
+  data?: Record<string, UgsDataValue | string | number | boolean | null>
+  created?: string
+  createdAt?: string
+  lastUpdated?: string
+  updatedAt?: string
+  [key: string]: unknown
+}
+
+export interface UgsLobbiesResponse {
+  lobbies?: UgsLobby[]
+  results?: UgsLobby[]
+  items?: UgsLobby[]
+  data?: UgsLobby[]
+  total?: number
+  count?: number
+}
+
 // ─── Lobby ──────────────────────────────────────────────────────
 
 export interface Lobby {
@@ -451,6 +504,86 @@ export interface AdminRevenueStats {
   topPayers: TopPayer[]
 }
 
+// ─── Admin Purchase & Wallet Transactions ───────────────────────
+
+export interface AdminTxAccount {
+  accountId?: string
+  username?: string
+  displayName?: string
+}
+
+export interface AdminPurchaseSkinStat {
+  skinId: string
+  skinName?: string
+  role?: 'Dad' | 'Child' | string
+  count: number
+  coinsSpent: number
+}
+
+export interface AdminPurchaseItem {
+  transactionId: string
+  status: string
+  account?: AdminTxAccount | null
+  skinId: string
+  skinName?: string
+  skinRole?: 'Dad' | 'Child' | string
+  price: number
+  balanceAfter?: number | null
+  createdAt: string
+}
+
+export interface AdminPurchasesResponse {
+  summary: {
+    purchaseCount: number
+    coinsSpent: number
+    uniqueBuyers: number
+    bySkin: AdminPurchaseSkinStat[]
+  }
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  items: AdminPurchaseItem[]
+}
+
+export interface AdminWalletTypeSummary {
+  count: number
+  coins: number
+  amountVnd: number
+  uniqueAccounts: number
+}
+
+export interface AdminWalletTransactionItem {
+  transactionId: string
+  type: 'TOPUP' | 'ADJUSTMENT' | string
+  status: string
+  account?: AdminTxAccount | null
+  amount: number
+  balanceAfter?: number | null
+  amountVnd?: number | null
+  packageId?: string | null
+  reason?: string | null
+  admin?: AdminTxAccount | string | null
+  createdAt: string
+}
+
+export interface AdminWalletTransactionsResponse {
+  summary: {
+    byType?: Record<string, AdminWalletTypeSummary>
+    revenueVnd: number
+    topupCount: number
+    payingUsers: number
+    coinsIssued: number
+    coinsAdjusted: number
+    adjustmentCount: number
+  }
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  items: AdminWalletTransactionItem[]
+}
+
 // ─── Player Game Stats & Matches ────────────────────────────────
 
 export interface PlayerBestChapterTime {
@@ -581,16 +714,19 @@ export interface RankingPairPlayer {
 
 export interface RankingEntry {
   rank?: number
+  pairKey?: string
   dad?: RankingPairPlayer
   child?: RankingPairPlayer
   dadUsername?: string
   dadDisplayName?: string
   childUsername?: string
   childDisplayName?: string
+  bestTimeSec?: number
   bestTimeSeconds?: number
   durationSeconds?: number
   totalTimeSeconds?: number
   timeSeconds?: number
+  clears?: number
   achievedAt?: string
   completedAt?: string
   endedAt?: string
@@ -631,6 +767,7 @@ export interface RankingPaginatedResponse {
 export interface PlayerRankingMeEntry {
   rank?: number | null
   totalPairs?: number
+  bestTimeSec?: number | null
   bestTimeSeconds?: number | null
   durationSeconds?: number | null
   dad?: RankingPairPlayer
@@ -649,6 +786,7 @@ export interface PlayerRankingMeResponse {
   chapters?: PlayerRankingMeEntry[]
   fullGameRank?: number | null
   rank?: number | null
+  bestTimeSec?: number | null
   bestTimeSeconds?: number | null
   partnerUsername?: string | null
   role?: string | null

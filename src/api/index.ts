@@ -10,4 +10,8 @@ export { walletApi } from './wallet'
 export { gameApi } from './game'
 export { coinPackagesApi } from './coinPackages'
 export { adminFinanceApi } from './adminFinance'
-export type { AdminTransactionFilters } from './adminFinance'
+export type {
+  AdminTransactionFilters,
+  AdminPurchaseFilters,
+  AdminWalletTransactionFilters,
+} from './adminFinance'
