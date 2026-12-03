@@ -17,6 +17,10 @@ export const chaptersApi = {
     return response.data
   },
 
+  delete: async (id: string): Promise<void> => {
+    await queueApiRequest(() => api.delete(`/api/mod/chapters/${id}`))
+  },
+
   getQuests: async (chapterId: string): Promise<Quest[]> => {
     const response = await queueApiRequest(() => api.get<Quest[]>('/api/mod/quests', { params: { chapterId } }))
     return response.data

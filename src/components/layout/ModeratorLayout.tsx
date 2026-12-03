@@ -4,7 +4,6 @@ import { useAuthStore } from '@/stores'
 import {
   LayoutGrid,
   Users,
-  BookOpen,
   ScrollText,
 } from 'lucide-react'
 import { charactersApi, chaptersApi, questsApi } from '@/api'
@@ -61,14 +60,8 @@ export default function ModeratorLayout() {
       count: stats.characters,
     },
     {
-      path: '/moderator/chapters',
-      label: 'Chapters',
-      icon: BookOpen,
-      count: stats.chapters,
-    },
-    {
       path: '/moderator/quests',
-      label: 'Quests',
+      label: 'Quản lý Chapter & Quest',
       icon: ScrollText,
       count: stats.quests,
     },
