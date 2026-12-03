@@ -1,9 +1,15 @@
 import api from '@/lib/api'
 import type {
+  AdminPurchaseItem,
+  AdminPurchaseSkinStat,
+  AdminPurchasesResponse,
   AdminRevenueStats,
   AdminStoreStats,
   AdminTransaction,
   AdminTransactionsResponse,
+  AdminWalletTransactionItem,
+  AdminWalletTransactionsResponse,
+  AdminWalletTypeSummary,
   RevenueGroupBy,
   RevenuePoint,
   StoreStatItem,
@@ -21,6 +27,29 @@ export interface AdminTransactionFilters {
   to?: string
   page?: number
   pageSize?: number
+}
+
+export interface AdminPurchaseFilters {
+  username?: string
+  accountId?: string
+  skinId?: string
+  role?: '' | 'Dad' | 'Child'
+  from?: string
+  to?: string
+  page?: number
+  limit?: number
+}
+
+export interface AdminWalletTransactionFilters {
+  type?: '' | 'TOPUP' | 'ADJUSTMENT'
+  username?: string
+  accountId?: string
+  packageId?: string
+  status?: string
+  from?: string
+  to?: string
+  page?: number
+  limit?: number
 }
 
 const isRecord = (value: unknown): value is UnknownRecord =>
@@ -125,6 +154,77 @@ export const adminFinanceApi = {
       topPayers: asArray<TopPayer>(
         root.topSpenders ?? root.topPayers ?? root.topUsers ?? root.payers
       ),
+    }
+  },
+
+  /**
+   * GET /api/admin/transactions/purchases
+   * Admin skin/item purchase history with summary and bySkin ranking.
+   */
+  getPurchaseTransactions: async (
+    filters: AdminPurchaseFilters = {}
+  ): Promise<AdminPurchasesResponse> => {
+    const params = Object.fromEntries(
+      Object.entries(filters).filter(([, v]) => v !== '' && v !== undefined && v !== null)
+    )
+    const response = await api.get<unknown>('/api/admin/transactions/purchases', { params })
+    const root = unwrap(response.data)
+    const summary = isRecord(root.summary) ? root.summary : {}
+    const items = asArray<AdminPurchaseItem>(root.items)
+    const page = asNumber(root.page, filters.page ?? 1)
+    const limit = asNumber(root.limit, filters.limit ?? 50)
+    const total = asNumber(root.total, items.length)
+
+    return {
+      summary: {
+        purchaseCount: asNumber(summary.purchaseCount, total),
+        coinsSpent: asNumber(summary.coinsSpent, 0),
+        uniqueBuyers: asNumber(summary.uniqueBuyers, 0),
+        bySkin: asArray<AdminPurchaseSkinStat>(summary.bySkin),
+      },
+      page,
+      limit,
+      total,
+      totalPages: asNumber(root.totalPages, Math.max(1, Math.ceil(total / limit))),
+      items,
+    }
+  },
+
+  /**
+   * GET /api/admin/transactions/wallet
+   * Admin wallet transactions (TOPUP & ADJUSTMENT) with revenue and coin summary.
+   */
+  getWalletTransactions: async (
+    filters: AdminWalletTransactionFilters = {}
+  ): Promise<AdminWalletTransactionsResponse> => {
+    const params = Object.fromEntries(
+      Object.entries(filters).filter(([, v]) => v !== '' && v !== undefined && v !== null)
+    )
+    const response = await api.get<unknown>('/api/admin/transactions/wallet', { params })
+    const root = unwrap(response.data)
+    const summary = isRecord(root.summary) ? root.summary : {}
+    const items = asArray<AdminWalletTransactionItem>(root.items)
+    const page = asNumber(root.page, filters.page ?? 1)
+    const limit = asNumber(root.limit, filters.limit ?? 50)
+    const total = asNumber(root.total, items.length)
+
+    return {
+      summary: {
+        byType: isRecord(summary.byType)
+          ? (summary.byType as Record<string, AdminWalletTypeSummary>)
+          : undefined,
+        revenueVnd: asNumber(summary.revenueVnd, 0),
+        topupCount: asNumber(summary.topupCount, 0),
+        payingUsers: asNumber(summary.payingUsers, 0),
+        coinsIssued: asNumber(summary.coinsIssued, 0),
+        coinsAdjusted: asNumber(summary.coinsAdjusted, 0),
+        adjustmentCount: asNumber(summary.adjustmentCount, 0),
+      },
+      page,
+      limit,
+      total,
+      totalPages: asNumber(root.totalPages, Math.max(1, Math.ceil(total / limit))),
+      items,
     }
   },
 }

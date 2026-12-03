@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { gameApi, profileApi } from '@/api'
@@ -43,9 +43,9 @@ function formatDuration(totalSeconds: number): string {
 }
 
 function formatRelativeDate(dateStr?: string): string {
-  if (!dateStr) return 'Gần đây'
+  if (!dateStr) return 'Gáº§n Ä‘Ã¢y'
   const date = new Date(dateStr)
-  if (Number.isNaN(date.getTime())) return 'Gần đây'
+  if (Number.isNaN(date.getTime())) return 'Gáº§n Ä‘Ã¢y'
 
   const now = new Date()
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -54,8 +54,8 @@ function formatRelativeDate(dateStr?: string): string {
     (todayStart.getTime() - targetStart.getTime()) / (1000 * 60 * 60 * 24)
   )
 
-  if (diffDays === 0) return 'Hôm nay'
-  if (diffDays === 1) return 'Hôm qua'
+  if (diffDays === 0) return 'HÃ´m nay'
+  if (diffDays === 1) return 'HÃ´m qua'
   return `${date.getDate()} thg ${date.getMonth() + 1}`
 }
 
@@ -63,7 +63,7 @@ function getStatusMeta(status?: string) {
   const normalized = (status || '').toLowerCase()
   if (normalized === 'completed' || normalized === 'finished' || normalized === 'win') {
     return {
-      label: 'HOÀN THÀNH',
+      label: 'HOÃ€N THÃ€NH',
       color: 'text-emerald-400',
       iconBg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
       icon: Trophy,
@@ -71,7 +71,7 @@ function getStatusMeta(status?: string) {
   }
   if (normalized === 'active' || normalized === 'ingame' || normalized === 'playing') {
     return {
-      label: 'ĐANG CHƠI',
+      label: 'ÄANG CHÆ I',
       color: 'text-purple-400',
       iconBg: 'bg-purple-500/15 border-purple-500/30 text-purple-400',
       icon: Gamepad2,
@@ -79,14 +79,14 @@ function getStatusMeta(status?: string) {
   }
   if (normalized === 'cancelled' || normalized === 'canceled') {
     return {
-      label: 'ĐÃ HỦY',
+      label: 'ÄÃƒ Há»¦Y',
       color: 'text-rose-400',
       iconBg: 'bg-rose-500/15 border-rose-500/30 text-rose-400',
       icon: Clock,
     }
   }
   return {
-    label: 'BỎ DỞ',
+    label: 'Bá»Ž Dá»ž',
     color: 'text-amber-400',
     iconBg: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
     icon: Clock,
@@ -136,9 +136,10 @@ export default function PortalHome() {
   }, [])
 
   useEffect(() => {
-    void loadData()
+    loadData()
   }, [loadData])
 
+  // Normalized summary values
   const totalMatches =
     stats?.totalMatches ??
     stats?.totalGames ??
@@ -162,10 +163,9 @@ export default function PortalHome() {
 
   const completionRate = useMemo(() => {
     if (typeof stats?.completionRate === 'number') {
-      const rate =
-        stats.completionRate <= 1 && stats.completionRate > 0
-          ? stats.completionRate * 100
-          : stats.completionRate
+      const rate = stats.completionRate <= 1 && stats.completionRate > 0
+        ? stats.completionRate * 100
+        : stats.completionRate
       return Math.round(rate)
     }
     if (totalMatches === 0) return 0
@@ -196,6 +196,7 @@ export default function PortalHome() {
     ranking?.bestTimeSeconds ??
     null
 
+  // Compute last 7 days activity (Mon..Sun buckets)
   const weeklyActivity = useMemo(() => {
     const counts = [0, 0, 0, 0, 0, 0, 0]
     let weekMatches = 0
@@ -210,7 +211,7 @@ export default function PortalHome() {
       const dt = new Date(dateStr)
       if (Number.isNaN(dt.getTime())) return
       if (now - dt.getTime() <= sevenDaysMs) {
-        const jsDay = dt.getDay()
+        const jsDay = dt.getDay() // 0 = Sun, 1 = Mon...
         const idx = jsDay === 0 ? 6 : jsDay - 1
         counts[idx] += 1
         weekMatches += 1
@@ -250,7 +251,8 @@ export default function PortalHome() {
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="space-y-7"
     >
-      {/* ─── SECTION 1: PLAYER OVERVIEW (4 STAT CARDS) ─── */}
+      
+      {/* â”€â”€â”€ SECTION 2: PLAYER OVERVIEW (4 STAT CARDS) â”€â”€â”€ */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -258,84 +260,76 @@ export default function PortalHome() {
               PLAYER OVERVIEW
             </p>
             <h2 className="text-xl font-extrabold text-white mt-0.5">
-              Tổng quan hành trình
+              Tá»•ng quan hÃ nh trÃ¬nh
             </h2>
           </div>
 
           <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">
             <Calendar className="w-3.5 h-3.5 text-amber-400" />
-            <span>MÙA 2026 · CẬP NHẬT GẦN ĐÂY</span>
+            <span>MÃ™A 2026 Â· Cáº¬P NHáº¬T Gáº¦N ÄÃ‚Y</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {
-              label: 'Trận đã chơi',
+              label: 'Tráº­n Ä‘Ã£ chÆ¡i',
               value: loading ? '...' : totalMatches.toLocaleString('en-US'),
-              sub: `${abandonedMatches} bỏ dở · ${cancelledMatches} bị hủy`,
+              sub: `${abandonedMatches} bá» dá»Ÿ Â· ${cancelledMatches} bá»‹ há»§y`,
               icon: Gamepad2,
               iconClass: 'bg-pink-500/15 border-pink-500/30 text-pink-400',
-              to: undefined,
             },
             {
-              label: 'Tỷ lệ hoàn thành',
+              label: 'Tá»· lá»‡ hoÃ n thÃ nh',
               value: loading ? '...' : `${completionRate}%`,
-              sub: `${completedMatches} / ${totalMatches} trận hoàn thành`,
+              sub: `${completedMatches} / ${totalMatches} tráº­n hoÃ n thÃ nh`,
               icon: Trophy,
               iconClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
-              to: undefined,
             },
             {
-              label: 'Thời gian chơi',
+              label: 'Thá»i gian chÆ¡i',
               value: loading ? '...' : formatDuration(totalOnlineSeconds),
-              sub: `+${weeklyActivity.weekMatches} phiên trong 7 ngày qua`,
+              sub: `+${weeklyActivity.weekMatches} phiÃªn trong 7 ngÃ y qua`,
               icon: Clock,
               iconClass: 'bg-purple-500/15 border-purple-500/30 text-purple-400',
-              to: undefined,
             },
             {
-              label: 'Hạng Full Game',
-              value: loading ? '...' : playerRank ? `#${playerRank}` : 'Chưa có',
+              label: 'Háº¡ng Full Game',
+              value: loading ? '...' : playerRank ? `#${playerRank}` : 'ChÆ°a cÃ³',
               sub: playerBestFullGameTime
-                ? `Kỷ lục: ${formatRaceTime(playerBestFullGameTime)}`
-                : 'Xem bảng xếp hạng →',
+                ? `Ká»· lá»¥c: ${formatRaceTime(playerBestFullGameTime)}`
+                : 'HoÃ n thÃ nh full game Ä‘á»ƒ xáº¿p háº¡ng',
               icon: Users,
               iconClass: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-              to: '/portal/ranking',
             },
           ].map((card) => {
             const Icon = card.icon
-            const inner = (
-              <div className="relative rounded-xl bg-[#0d101b]/90 border border-white/10 p-5 hover:border-white/20 transition-all group h-full">
+            return (
+              <div
+                key={card.label}
+                className="relative rounded-xl bg-[#0d101b]/90 border border-white/10 p-5 hover:border-white/20 transition-all group"
+              >
+                {/* Bottom-right corner bracket accent */}
                 <span className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-r border-b border-amber-400/40 group-hover:border-amber-400/80 transition-colors" />
+
                 <div
                   className={`w-9 h-9 rounded-lg border flex items-center justify-center mb-4 ${card.iconClass}`}
                 >
                   <Icon className="w-4 h-4" />
                 </div>
+
                 <p className="text-xs text-slate-400 font-medium">{card.label}</p>
                 <p className="text-2xl sm:text-3xl font-extrabold text-white mt-1 tracking-tight">
                   {card.value}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1.5 group-hover:text-slate-400 transition-colors">
-                  {card.sub}
-                </p>
+                <p className="text-[11px] text-slate-500 mt-1.5">{card.sub}</p>
               </div>
-            )
-
-            return card.to ? (
-              <Link key={card.label} to={card.to} className="block">
-                {inner}
-              </Link>
-            ) : (
-              <div key={card.label}>{inner}</div>
             )
           })}
         </div>
       </section>
 
-      {/* ─── SECTION 2: WEEKLY ACTIVITY + RECENT SESSIONS ─── */}
+      {/* â”€â”€â”€ SECTION 3: WEEKLY ACTIVITY + RECENT SESSIONS â”€â”€â”€ */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Weekly Activity Bar Chart */}
         <div className="lg:col-span-5 rounded-xl bg-[#0d101b]/90 border border-white/10 p-6 flex flex-col justify-between">
@@ -346,7 +340,7 @@ export default function PortalHome() {
                   WEEKLY ACTIVITY
                 </p>
                 <h3 className="text-lg font-extrabold text-white mt-0.5">
-                  Nhịp độ tuần này
+                  Nhá»‹p Ä‘á»™ tuáº§n nÃ y
                 </h3>
               </div>
               <div className="w-8 h-8 rounded-lg bg-amber-400/10 border border-amber-400/25 flex items-center justify-center text-amber-400">
@@ -354,19 +348,20 @@ export default function PortalHome() {
               </div>
             </div>
 
+            {/* Summary KPIs */}
             <div className="mt-5 flex items-end justify-between gap-3">
               <div className="flex items-center gap-5">
                 <div>
                   <p className="text-xl font-extrabold text-white font-mono leading-none">
                     {String(weeklyActivity.weekMatches).padStart(2, '0')}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">phiên chơi</p>
+                  <p className="text-[11px] text-slate-400 mt-1">phiÃªn chÆ¡i</p>
                 </div>
                 <div className="border-l border-white/10 pl-5">
                   <p className="text-xl font-extrabold text-white leading-none">
                     {formatDuration(weeklyActivity.weekSeconds)}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">thời gian co-op</p>
+                  <p className="text-[11px] text-slate-400 mt-1">thá»i gian co-op</p>
                 </div>
               </div>
 
@@ -376,6 +371,7 @@ export default function PortalHome() {
               </span>
             </div>
 
+            {/* 7-Day Vertical Bar Chart */}
             <div className="mt-7 h-36 flex items-end justify-between gap-2.5 px-1">
               {DAY_LABELS.map((day, idx) => {
                 const count = weeklyActivity.counts[idx]
@@ -387,7 +383,7 @@ export default function PortalHome() {
                   <div
                     key={day}
                     className="flex-1 h-full flex flex-col items-center justify-end gap-2 group"
-                    title={`${day}: ${count} phiên chơi`}
+                    title={`${day}: ${count} phiÃªn chÆ¡i`}
                   >
                     <div className="w-full flex-1 flex items-end justify-center">
                       <motion.div
@@ -413,9 +409,9 @@ export default function PortalHome() {
           <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-pink-400" />
-              PHIÊN CHƠI
+              PHIÃŠN CHÆ I
             </span>
-            <span>7 NGÀY QUA</span>
+            <span>7 NGÃ€Y QUA</span>
           </div>
         </div>
 
@@ -427,14 +423,14 @@ export default function PortalHome() {
                 RECENT SESSIONS
               </p>
               <h3 className="text-lg font-extrabold text-white mt-0.5">
-                Trận đấu gần đây
+                Tráº­n Ä‘áº¥u gáº§n Ä‘Ã¢y
               </h3>
             </div>
             <Link
               to="/portal/history"
               className="inline-flex items-center gap-1 text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors pt-1"
             >
-              Xem tất cả
+              Xem táº¥t cáº£
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -452,10 +448,10 @@ export default function PortalHome() {
             <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 rounded-xl border border-dashed border-white/10 bg-white/[0.015]">
               <Gamepad2 className="w-9 h-9 text-slate-600 mb-3" />
               <p className="text-sm font-semibold text-slate-300">
-                Chưa có trận đấu nào gần đây
+                ChÆ°a cÃ³ tráº­n Ä‘áº¥u nÃ o gáº§n Ä‘Ã¢y
               </p>
               <p className="text-xs text-slate-500 mt-1 max-w-xs">
-                Mở game và ghép đội cùng đồng đội để bắt đầu hành trình của bạn.
+                Má»Ÿ game vÃ  ghÃ©p Ä‘á»™i cÃ¹ng Ä‘á»“ng Ä‘á»™i Ä‘á»ƒ báº¯t Ä‘áº§u hÃ nh trÃ¬nh cá»§a báº¡n.
               </p>
             </div>
           ) : (
@@ -466,7 +462,7 @@ export default function PortalHome() {
                 const title =
                   match.chapterName ||
                   match.scene ||
-                  (match.lobbyCode ? `Phòng ${match.lobbyCode}` : `Trận đấu #${idx + 1}`)
+                  (match.lobbyCode ? `PhÃ²ng ${match.lobbyCode}` : `Tráº­n Ä‘áº¥u #${idx + 1}`)
                 const durationSec =
                   match.durationSeconds ??
                   match.totalDurationSeconds ??
@@ -490,8 +486,8 @@ export default function PortalHome() {
                           {title}
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5 truncate">
-                          {formatRelativeDate(match.startedAt || match.createdAt)} ·{' '}
-                          {match.role ? `Vai ${match.role}` : '2 người chơi'}
+                          {formatRelativeDate(match.startedAt || match.createdAt)} Â·{' '}
+                          {match.role ? `Vai ${match.role}` : '2 ngÆ°á»i chÆ¡i'}
                         </p>
                       </div>
                     </div>
@@ -504,7 +500,7 @@ export default function PortalHome() {
                         {durationSec > 0
                           ? formatDuration(durationSec)
                           : score !== undefined
-                            ? `+${score} điểm`
+                            ? `+${score} Ä‘iá»ƒm`
                             : '--'}
                       </p>
                     </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores'
-import { LayoutGrid, Users, Gamepad2, FileText, Coins, ReceiptText } from 'lucide-react'
+import { LayoutGrid, Users, Gamepad2, FileText, Coins, ShoppingBag, Wallet } from 'lucide-react'
 import Sidebar from './Sidebar'
 import CosmicBackground from './CosmicBackground'
 import PageShell from './PageShell'
@@ -21,7 +21,8 @@ export default function Layout() {
     { path: '/admin/accounts', label: 'Người chơi', icon: Users },
     { path: '/admin/rooms', label: 'Phòng co-op', icon: Gamepad2 },
     { path: '/admin/coin-packages', label: 'Gói nạp', icon: Coins },
-    { path: '/admin/transactions', label: 'Giao dịch & cửa hàng', icon: ReceiptText },
+    { path: '/admin/purchases', label: 'Mua vật phẩm', icon: ShoppingBag },
+    { path: '/admin/wallet-transactions', label: 'Giao dịch ví', icon: Wallet },
     { path: '/admin/audit-logs', label: 'Hoạt động Mod', icon: FileText },
   ]
 
@@ -57,9 +58,8 @@ export default function Layout() {
         )}
 
         <div
-          className={`fixed inset-y-0 left-0 z-40 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-            mobileOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className={`fixed inset-y-0 left-0 z-40 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'
+            }`}
         >
           <Sidebar
             brand={{ title: 'Hold My Hand', subtitle: 'Admin Console' }}

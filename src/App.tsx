@@ -13,7 +13,8 @@ import AccountManagement from './pages/admin/AccountManagement'
 import AuditLogs from './pages/admin/AuditLogs'
 import ActiveRooms from './pages/admin/ActiveRooms'
 import CoinPackages from './pages/admin/CoinPackages'
-import Transactions from './pages/admin/Transactions'
+import PurchaseTransactions from './pages/admin/PurchaseTransactions'
+import WalletTransactions from './pages/admin/WalletTransactions'
 import ModDashboard from './pages/moderator/Dashboard'
 import CharacterStats from './pages/moderator/CharacterStats'
 import QuestManagement from './pages/moderator/QuestManagement'
@@ -83,7 +84,9 @@ function App() {
         <Route path="audit-logs" element={<AuditLogs />} />
         <Route path="rooms" element={<ActiveRooms />} />
         <Route path="coin-packages" element={<CoinPackages />} />
-        <Route path="transactions" element={<Transactions />} />
+        <Route path="purchases" element={<PurchaseTransactions />} />
+        <Route path="wallet-transactions" element={<WalletTransactions />} />
+        <Route path="transactions" element={<Navigate to="/admin/wallet-transactions" replace />} />
       </Route>
 
       {/* Moderator Panel */}

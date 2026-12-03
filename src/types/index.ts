@@ -504,6 +504,86 @@ export interface AdminRevenueStats {
   topPayers: TopPayer[]
 }
 
+// ─── Admin Purchase & Wallet Transactions ───────────────────────
+
+export interface AdminTxAccount {
+  accountId?: string
+  username?: string
+  displayName?: string
+}
+
+export interface AdminPurchaseSkinStat {
+  skinId: string
+  skinName?: string
+  role?: 'Dad' | 'Child' | string
+  count: number
+  coinsSpent: number
+}
+
+export interface AdminPurchaseItem {
+  transactionId: string
+  status: string
+  account?: AdminTxAccount | null
+  skinId: string
+  skinName?: string
+  skinRole?: 'Dad' | 'Child' | string
+  price: number
+  balanceAfter?: number | null
+  createdAt: string
+}
+
+export interface AdminPurchasesResponse {
+  summary: {
+    purchaseCount: number
+    coinsSpent: number
+    uniqueBuyers: number
+    bySkin: AdminPurchaseSkinStat[]
+  }
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  items: AdminPurchaseItem[]
+}
+
+export interface AdminWalletTypeSummary {
+  count: number
+  coins: number
+  amountVnd: number
+  uniqueAccounts: number
+}
+
+export interface AdminWalletTransactionItem {
+  transactionId: string
+  type: 'TOPUP' | 'ADJUSTMENT' | string
+  status: string
+  account?: AdminTxAccount | null
+  amount: number
+  balanceAfter?: number | null
+  amountVnd?: number | null
+  packageId?: string | null
+  reason?: string | null
+  admin?: AdminTxAccount | string | null
+  createdAt: string
+}
+
+export interface AdminWalletTransactionsResponse {
+  summary: {
+    byType?: Record<string, AdminWalletTypeSummary>
+    revenueVnd: number
+    topupCount: number
+    payingUsers: number
+    coinsIssued: number
+    coinsAdjusted: number
+    adjustmentCount: number
+  }
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  items: AdminWalletTransactionItem[]
+}
+
 // ─── Player Game Stats & Matches ────────────────────────────────
 
 export interface PlayerBestChapterTime {
