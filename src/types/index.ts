@@ -190,6 +190,59 @@ export interface AdminLiveRoomsResponse {
   serverTime?: string
 }
 
+// ─── Admin UGS Lobbies ──────────────────────────────────────────
+
+export interface UgsDataValue {
+  value?: string
+  visibility?: string
+}
+
+export interface UgsLobbyPlayer {
+  id?: string
+  playerId?: string
+  accountId?: string
+  username?: string
+  displayName?: string
+  role?: string
+  isHost?: boolean
+  joined?: string
+  lastUpdated?: string
+  data?: Record<string, UgsDataValue | string | number | boolean | null>
+  [key: string]: unknown
+}
+
+export interface UgsLobby {
+  id?: string
+  lobbyId?: string
+  lobbyCode?: string
+  name?: string
+  hostId?: string
+  maxPlayers?: number
+  availableSlots?: number
+  playerCount?: number
+  playersCount?: number
+  isPrivate?: boolean
+  isLocked?: boolean
+  hasPassword?: boolean
+  status?: string
+  players?: UgsLobbyPlayer[]
+  data?: Record<string, UgsDataValue | string | number | boolean | null>
+  created?: string
+  createdAt?: string
+  lastUpdated?: string
+  updatedAt?: string
+  [key: string]: unknown
+}
+
+export interface UgsLobbiesResponse {
+  lobbies?: UgsLobby[]
+  results?: UgsLobby[]
+  items?: UgsLobby[]
+  data?: UgsLobby[]
+  total?: number
+  count?: number
+}
+
 // ─── Lobby ──────────────────────────────────────────────────────
 
 export interface Lobby {
