@@ -318,6 +318,8 @@ export interface Chapter {
   orderIndex: number
   description: string
   isActive?: boolean
+  scene?: string
+  params?: LevelParam[]
 }
 
 export interface Quest {
@@ -328,6 +330,8 @@ export interface Quest {
   orderIndex: number
   chapterId: string
   isActive?: boolean
+  questKey?: string
+  params?: LevelParam[]
   slug?: string
   objectives?: QuestObjective[]
   goals?: QuestObjective[]
@@ -337,6 +341,18 @@ export interface Quest {
   goldReward?: number
   createdAt?: string
   updatedAt?: string
+}
+
+export interface LevelParam {
+  key: string
+  label: string
+  unit?: string
+  description?: string
+  default: number
+  min: number
+  max: number
+  value: number
+  overridden?: boolean
 }
 
 export interface QuestObjective {

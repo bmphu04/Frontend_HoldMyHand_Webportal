@@ -102,6 +102,10 @@ function App() {
         <Route path="characters" element={<CharacterStats />} />
         <Route path="quests" element={<QuestManagement />} />
         <Route path="quests/:id" element={<QuestDetail />} />
+        <Route
+          path="level-parameters"
+          element={<Navigate to="/moderator/quests?view=params" replace />}
+        />
       </Route>
 
       {/* Fallback to homepage */}
