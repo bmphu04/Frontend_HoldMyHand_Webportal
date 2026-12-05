@@ -16,12 +16,16 @@ import {
   Gamepad2,
   Loader2,
   RotateCcw,
+  QrCode,
+  Copy,
+  Check,
+  ExternalLink,
 } from 'lucide-react'
 import axios from 'axios'
 import { walletApi } from '@/api'
 import { useAuthStore } from '@/stores'
 import { notify } from '@/lib/toast'
-import type { WalletPackage } from '@/types'
+import type { WalletOrderResponse, WalletPackage } from '@/types'
 
 function createRequestId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -30,11 +34,11 @@ function createRequestId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
 }
 
-type PaymentMethod = 'sandbox' | 'card'
+type PaymentMethod = 'bank_qr' | 'sandbox'
 
 const PAYMENT_TABS: { id: PaymentMethod; label: string }[] = [
+  { id: 'bank_qr', label: 'Chuyển khoản QR (Ngân hàng)' },
   { id: 'sandbox', label: 'Sandbox Top-Up' },
-  { id: 'card', label: 'ZaloPay / ATM / Credit Card' },
 ]
 
 function extractBalance(data: {
@@ -228,13 +232,19 @@ export default function Transaction() {
 
   const [packages, setPackages] = useState<WalletPackage[]>([])
   const [balance, setBalance] = useState<number | null>(null)
-  const [sandboxEnabled, setSandboxEnabled] = useState<boolean>(true)
+  const [sandboxEnabled, setSandboxEnabled] = useState<boolean>(false)
+  const [paymentEnabled, setPaymentEnabled] = useState<boolean>(true)
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
-  const [activePayment, setActivePayment] = useState<PaymentMethod>('sandbox')
+  const [activePayment, setActivePayment] = useState<PaymentMethod>('bank_qr')
   const [selectedPackage, setSelectedPackage] = useState<WalletPackage | null>(null)
 
-  // Top-up execution & idempotency state
+  // Bank QR Order state (POST /api/wallet/orders & GET /api/wallet/orders/{orderCode})
+  const [activeOrder, setActiveOrder] = useState<WalletOrderResponse | null>(null)
+  const [checkingOrder, setCheckingOrder] = useState<boolean>(false)
+  const [copiedOrderCode, setCopiedOrderCode] = useState<boolean>(false)
+
+  // Top-up execution & idempotency state (Sandbox)
   const [pendingRequest, setPendingRequest] = useState<{
     packageId: string
     requestId: string
@@ -244,6 +254,7 @@ export default function Transaction() {
   const [isRetryableError, setIsRetryableError] = useState<boolean>(false)
   const [topUpReceipt, setTopUpReceipt] = useState<{
     transactionId: string
+    orderCode?: string
     newBalance: number
     packageName: string
     addedCoins: number
@@ -253,6 +264,8 @@ export default function Transaction() {
     setSelectedPackage(pkg)
     setTopUpError(null)
     setTopUpReceipt(null)
+    setActiveOrder(null)
+    setCopiedOrderCode(false)
     // Reuse existing pending requestId ONLY if retrying the exact same packageId
     if (!pendingRequest || pendingRequest.packageId !== pkg.packageId) {
       setPendingRequest({
@@ -268,6 +281,156 @@ export default function Transaction() {
     setSelectedPackage(null)
     setTopUpError(null)
     setTopUpReceipt(null)
+    setActiveOrder(null)
+    setCopiedOrderCode(false)
+  }
+
+  const handleCopyOrderCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopiedOrderCode(true)
+      notify.success(`Đã sao chép nội dung chuyển khoản: ${code}`)
+      setTimeout(() => setCopiedOrderCode(false), 2000)
+    } catch {
+      notify.error('Không thể sao chép tự động, vui lòng copy thủ công.')
+    }
+  }
+
+  const checkOrderStatus = useCallback(
+    async (orderCode: string, manual = false) => {
+      if (manual) setCheckingOrder(true)
+      try {
+        const order = await walletApi.getOrder(orderCode)
+        setActiveOrder((prev) => ({
+          ...prev,
+          ...order,
+          qrUrl: order.qrUrl ?? prev?.qrUrl,
+        }))
+
+        const normalizedStatus = (order.status || '').toUpperCase()
+        if (normalizedStatus === 'PAID') {
+          let latestBalance =
+            typeof order.newBalance === 'number'
+              ? order.newBalance
+              : typeof order.balance === 'number'
+                ? order.balance
+                : null
+
+          try {
+            const balRes = await walletApi.getBalance()
+            latestBalance = extractBalance(balRes)
+          } catch {
+            if (latestBalance === null && balance !== null && selectedPackage) {
+              latestBalance = balance + (order.coins ?? selectedPackage.coins)
+            }
+          }
+
+          if (latestBalance !== null) {
+            setBalance(latestBalance)
+          }
+
+          const addedCoins = order.coins ?? selectedPackage?.coins ?? 0
+          const pkgName = order.packageName ?? selectedPackage?.name ?? 'Gói nạp Coins'
+
+          setTopUpReceipt({
+            transactionId: order.transactionId || order.orderCode,
+            orderCode: order.orderCode,
+            newBalance: latestBalance ?? 0,
+            packageName: pkgName,
+            addedCoins,
+          })
+          setActiveOrder(null)
+          notify.success(
+            `Thanh toán thành công! +${addedCoins.toLocaleString('en-US')} Coins`,
+            'Nạp tiền thành công'
+          )
+        } else if (
+          normalizedStatus === 'EXPIRED' ||
+          normalizedStatus === 'CANCELLED' ||
+          normalizedStatus === 'FAILED'
+        ) {
+          setTopUpError(
+            `Đơn hàng ${order.orderCode} đã ${
+              normalizedStatus === 'EXPIRED'
+                ? 'hết hạn'
+                : normalizedStatus === 'CANCELLED'
+                  ? 'bị hủy'
+                  : 'thất bại'
+            }. Vui lòng tạo mã QR mới.`
+          )
+        } else if (manual) {
+          notify.info('Hệ thống chưa nhận được giao dịch. Vui lòng đợi vài giây sau khi chuyển khoản.')
+        }
+      } catch (err: unknown) {
+        if (manual) {
+          const msg =
+            axios.isAxiosError(err) && typeof err.response?.data?.message === 'string'
+              ? err.response.data.message
+              : 'Không thể kiểm tra trạng thái đơn hàng.'
+          notify.error(msg)
+        }
+      } finally {
+        if (manual) setCheckingOrder(false)
+      }
+    },
+    [balance, selectedPackage]
+  )
+
+  // Poll GET /api/wallet/orders/{orderCode} every 3s while QR order is PENDING
+  useEffect(() => {
+    if (!activeOrder?.orderCode) return
+    if ((activeOrder.status || '').toUpperCase() !== 'PENDING') return
+
+    const timer = setInterval(() => {
+      void checkOrderStatus(activeOrder.orderCode, false)
+    }, 3000)
+
+    return () => clearInterval(timer)
+  }, [activeOrder?.orderCode, activeOrder?.status, checkOrderStatus])
+
+  const handleCreateQrOrder = async () => {
+    if (!selectedPackage || !hasJwt || isSubmitting) return
+
+    if (!paymentEnabled) {
+      const msg = 'Cổng thanh toán chuyển khoản QR hiện đang tạm tắt trên hệ thống.'
+      setTopUpError(msg)
+      notify.error(msg)
+      return
+    }
+
+    setIsSubmitting(true)
+    setTopUpError(null)
+    try {
+      const order = await walletApi.createOrder(selectedPackage.packageId)
+      setActiveOrder(order)
+    } catch (err: unknown) {
+      const isAxios = axios.isAxiosError(err)
+      const status = isAxios ? err.response?.status : undefined
+      const serverMsg =
+        isAxios && typeof err.response?.data?.message === 'string'
+          ? err.response.data.message
+          : undefined
+
+      if (status === 400) {
+        const msg =
+          serverMsg ||
+          'Gói nạp này không còn tồn tại hoặc đã bị ẩn. Đang tải lại danh sách gói...'
+        setTopUpError(msg)
+        notify.error(msg, 'Gói nạp không khả dụng')
+        void fetchWalletData()
+      } else if (status === 403) {
+        setPaymentEnabled(false)
+        const msg = serverMsg || 'Cổng thanh toán QR hiện đang tạm tắt.'
+        setTopUpError(msg)
+        notify.error(msg)
+      } else {
+        const msg = serverMsg || 'Không thể tạo đơn thanh toán QR. Vui lòng thử lại.'
+        setTopUpError(msg)
+        notify.error(msg, 'Lỗi tạo đơn hàng')
+      }
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleConfirmTopUp = async () => {
@@ -384,6 +547,9 @@ export default function Transaction() {
         if (typeof res.sandboxEnabled === 'boolean') {
           setSandboxEnabled(res.sandboxEnabled)
         }
+        if (typeof res.paymentEnabled === 'boolean') {
+          setPaymentEnabled(res.paymentEnabled)
+        }
         if (Array.isArray(res.packages) && res.packages.length > 0) {
           setPackages(
             res.packages
@@ -401,6 +567,9 @@ export default function Transaction() {
           if (typeof pkgRes.sandboxEnabled === 'boolean') {
             setSandboxEnabled(pkgRes.sandboxEnabled)
           }
+          if (typeof pkgRes.paymentEnabled === 'boolean') {
+            setPaymentEnabled(pkgRes.paymentEnabled)
+          }
         }
       } else {
         // No JWT: only fetch public packages, do NOT request balance
@@ -413,6 +582,9 @@ export default function Transaction() {
         )
         if (typeof pkgRes.sandboxEnabled === 'boolean') {
           setSandboxEnabled(pkgRes.sandboxEnabled)
+        }
+        if (typeof pkgRes.paymentEnabled === 'boolean') {
+          setPaymentEnabled(pkgRes.paymentEnabled)
         }
       }
     } catch (err: any) {
@@ -583,7 +755,12 @@ export default function Transaction() {
           <div className="px-6 sm:px-8 py-7">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h2 className="text-xl font-extrabold text-white">2. Chọn gói</h2>
-              {sandboxEnabled ? (
+              {paymentEnabled ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold tracking-wide">
+                  <QrCode className="w-3.5 h-3.5" />
+                  Thanh toán QR Ngân hàng (SePay)
+                </span>
+              ) : sandboxEnabled ? (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-wide">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Chế độ Sandbox (Thử nghiệm)
@@ -591,7 +768,7 @@ export default function Transaction() {
               ) : (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[11px] font-bold tracking-wide">
                   <AlertCircle className="w-3.5 h-3.5" />
-                  Sandbox đang tạm tắt
+                  Cổng thanh toán đang tạm tắt
                 </span>
               )}
             </div>
@@ -606,7 +783,9 @@ export default function Transaction() {
 
             {/* Payment Method Tabs */}
             <div className="flex flex-wrap items-center gap-3 mb-6">
-              {PAYMENT_TABS.map((tab) => {
+              {PAYMENT_TABS.filter((tab) =>
+                tab.id === 'sandbox' ? sandboxEnabled : true
+              ).map((tab) => {
                 const isActive = activePayment === tab.id
                 return (
                   <button
@@ -757,7 +936,11 @@ export default function Transaction() {
             >
               <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
                 <h3 className="text-base font-extrabold text-white">
-                  {topUpReceipt ? 'Nạp Coins thành công' : 'Chi tiết gói nạp'}
+                  {topUpReceipt
+                    ? 'Nạp Coins thành công'
+                    : activeOrder
+                      ? 'Quét mã QR để thanh toán'
+                      : 'Chi tiết gói nạp'}
                 </h3>
                 <button
                   type="button"
@@ -790,6 +973,14 @@ export default function Transaction() {
                         {topUpReceipt.newBalance.toLocaleString('en-US')} Coins
                       </span>
                     </div>
+                    {topUpReceipt.orderCode && (
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                        <span className="text-slate-400">Mã đơn hàng</span>
+                        <span className="font-mono text-xs text-slate-200">
+                          {topUpReceipt.orderCode}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
                       <span className="text-slate-400">Mã giao dịch</span>
                       <span className="font-mono text-xs text-slate-200 truncate max-w-[210px]" title={topUpReceipt.transactionId}>
@@ -805,6 +996,109 @@ export default function Transaction() {
                   >
                     Hoàn tất
                   </button>
+                </div>
+              ) : activeOrder ? (
+                /* ─── SEPAY BANK QR PAYMENT VIEW ─── */
+                <div className="p-6 space-y-4">
+                  {/* QR Image */}
+                  {activeOrder.qrUrl ? (
+                    <div className="flex flex-col items-center gap-2.5">
+                      <div className="p-3 rounded-2xl bg-white shadow-lg">
+                        <img
+                          src={activeOrder.qrUrl}
+                          alt={`QR thanh toán ${activeOrder.orderCode}`}
+                          className="w-52 h-52 object-contain"
+                        />
+                      </div>
+                      <a
+                        href={activeOrder.qrUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 hover:underline"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        Mở ảnh QR trong tab mới
+                      </a>
+                    </div>
+                  ) : null}
+
+                  {/* Order Transfer Details */}
+                  <div className="space-y-2.5 text-xs bg-white/[0.03] border border-white/10 rounded-xl p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Số tiền chuyển khoản</span>
+                      <span className="font-mono font-extrabold text-amber-300 text-sm">
+                        {formatVnd(activeOrder.amountVnd ?? selectedPackage.amountVnd)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                      <span className="text-slate-400">Nội dung chuyển khoản</span>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyOrderCode(activeOrder.orderCode)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-400/15 border border-amber-400/40 text-amber-300 font-mono font-bold hover:bg-amber-400/25 transition-colors"
+                      >
+                        <span>{activeOrder.orderCode}</span>
+                        {copiedOrderCode ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                      <span className="text-slate-400">Trạng thái đơn hàng</span>
+                      <span className="inline-flex items-center gap-1.5 font-mono font-bold text-amber-300">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        {activeOrder.status || 'PENDING'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-amber-400/10 border border-amber-400/25 text-amber-200 text-[11px] leading-relaxed">
+                    Vui lòng giữ nguyên nội dung chuyển khoản là{' '}
+                    <strong className="font-mono text-white">{activeOrder.orderCode}</strong> để hệ thống tự động cộng{' '}
+                    <strong>{(activeOrder.coins ?? selectedPackage.coins).toLocaleString('en-US')} Coins</strong> ngay sau khi nhận được tiền.
+                  </div>
+
+                  {topUpError && (
+                    <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+                      <span>{topUpError}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveOrder(null)
+                        setTopUpError(null)
+                      }}
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-bold hover:bg-white/10 transition-colors"
+                    >
+                      Đổi gói khác
+                    </button>
+                    <button
+                      type="button"
+                      disabled={checkingOrder}
+                      onClick={() => void checkOrderStatus(activeOrder.orderCode, true)}
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-extrabold transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      {checkingOrder ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          Đang kiểm tra...
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          Kiểm tra thanh toán
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="p-6 space-y-4">
@@ -855,7 +1149,11 @@ export default function Transaction() {
                     <div className="p-3.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs leading-relaxed">
                       Bạn cần đăng nhập tài khoản để thực hiện giao dịch nạp gói này.
                     </div>
-                  ) : !sandboxEnabled ? (
+                  ) : activePayment === 'bank_qr' && !paymentEnabled ? (
+                    <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs leading-relaxed">
+                      Cổng thanh toán QR ngân hàng hiện đang tạm tắt trên hệ thống.
+                    </div>
+                  ) : activePayment === 'sandbox' && !sandboxEnabled ? (
                     <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs leading-relaxed">
                       Tính năng nạp Sandbox hiện đang tạm tắt trên hệ thống.
                     </div>
@@ -865,7 +1163,10 @@ export default function Transaction() {
                         <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
                         <span>
                           Tài khoản <strong>{user?.displayName || user?.username}</strong> sẽ nhận{' '}
-                          <strong>{selectedPackage.coins.toLocaleString('en-US')} Coins</strong> ngay sau khi xác nhận.
+                          <strong>{selectedPackage.coins.toLocaleString('en-US')} Coins</strong>{' '}
+                          {activePayment === 'bank_qr'
+                            ? 'sau khi quét mã QR và chuyển khoản thành công.'
+                            : 'ngay sau khi xác nhận.'}
                         </span>
                       </div>
                     )
@@ -888,6 +1189,25 @@ export default function Transaction() {
                       >
                         <LogIn className="w-4 h-4" />
                         Đăng nhập ngay
+                      </button>
+                    ) : activePayment === 'bank_qr' ? (
+                      <button
+                        type="button"
+                        onClick={handleCreateQrOrder}
+                        disabled={isSubmitting || !paymentEnabled}
+                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-sm font-extrabold shadow-[0_0_20px_rgba(245,158,11,0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            Đang tạo QR...
+                          </>
+                        ) : (
+                          <>
+                            <QrCode className="w-4 h-4" />
+                            Tạo mã QR thanh toán
+                          </>
+                        )}
                       </button>
                     ) : (
                       <button

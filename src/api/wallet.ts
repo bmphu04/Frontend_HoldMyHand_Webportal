@@ -1,6 +1,7 @@
 import api from '@/lib/api'
 import type {
   WalletBalanceResponse,
+  WalletOrderResponse,
   WalletPackagesResponse,
   WalletTopUpRequest,
   WalletTopUpResponse,
@@ -24,7 +25,27 @@ export const walletApi = {
   },
 
   /**
-   * Requires JWT. Top up coins using a packageId and idempotent requestId.
+   * Requires JWT. Creates a bank QR payment order for a package.
+   */
+  createOrder: async (packageId: string): Promise<WalletOrderResponse> => {
+    const response = await api.post<WalletOrderResponse>('/api/wallet/orders', {
+      packageId,
+    })
+    return response.data
+  },
+
+  /**
+   * Requires JWT. Checks payment status of an order by orderCode.
+   */
+  getOrder: async (orderCode: string): Promise<WalletOrderResponse> => {
+    const response = await api.get<WalletOrderResponse>(
+      `/api/wallet/orders/${encodeURIComponent(orderCode)}`
+    )
+    return response.data
+  },
+
+  /**
+   * Requires JWT. Top up coins using a packageId and idempotent requestId (Sandbox).
    * Only packageId and requestId are sent; amount and coins are resolved by the server.
    */
   topUp: async (data: WalletTopUpRequest): Promise<WalletTopUpResponse> => {
