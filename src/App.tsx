@@ -6,7 +6,13 @@ import Register from './pages/auth/Register'
 import PortalLayout from './components/layout/PortalLayout'
 import AdminLayout from './components/layout/Layout'
 import ModeratorLayout from './components/layout/ModeratorLayout'
-import { LandingHome, PortalHome, PortalHistory, PortalRanking } from './pages/portal'
+import {
+  LandingHome,
+  PortalAchievements,
+  PortalHome,
+  PortalHistory,
+  PortalRanking,
+} from './pages/portal'
 import { Transaction } from './pages/transaction'
 import AdminDashboard from './pages/admin/Dashboard'
 import AccountManagement from './pages/admin/AccountManagement'
@@ -19,6 +25,7 @@ import ModDashboard from './pages/moderator/Dashboard'
 import CharacterStats from './pages/moderator/CharacterStats'
 import QuestManagement from './pages/moderator/QuestManagement'
 import QuestDetail from './pages/moderator/QuestDetail'
+import AchievementManagement from './pages/moderator/AchievementManagement'
 
 function ProtectedRoute({
   children,
@@ -68,6 +75,7 @@ function App() {
         <Route index element={<PortalHome />} />
         <Route path="history" element={<PortalHistory />} />
         <Route path="ranking" element={<PortalRanking />} />
+        <Route path="achievements" element={<PortalAchievements />} />
       </Route>
 
       {/* Admin Panel */}
@@ -102,6 +110,7 @@ function App() {
         <Route path="characters" element={<CharacterStats />} />
         <Route path="quests" element={<QuestManagement />} />
         <Route path="quests/:id" element={<QuestDetail />} />
+        <Route path="achievements" element={<AchievementManagement />} />
         <Route
           path="level-parameters"
           element={<Navigate to="/moderator/quests?view=params" replace />}

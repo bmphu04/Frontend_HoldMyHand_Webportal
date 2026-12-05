@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores'
 import {
+  Award,
   LayoutGrid,
   Users,
   ScrollText,
@@ -64,6 +65,11 @@ export default function ModeratorLayout() {
       label: 'Quản lý Chapter & Quest',
       icon: ScrollText,
       count: stats.quests,
+    },
+    {
+      path: '/moderator/achievements',
+      label: 'Quản lý Thành tựu',
+      icon: Award,
     },
   ]
 

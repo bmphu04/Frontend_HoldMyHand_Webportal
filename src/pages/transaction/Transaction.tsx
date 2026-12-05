@@ -1205,7 +1205,7 @@ export default function Transaction() {
                         ) : (
                           <>
                             <QrCode className="w-4 h-4" />
-                            Tạo mã QR thanh toán
+                            Thanh toán
                           </>
                         )}
                       </button>

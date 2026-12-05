@@ -355,6 +355,56 @@ export interface LevelParam {
   overridden?: boolean
 }
 
+// ─── Achievements (Admin / Moderator) ──────────────────────────
+
+export interface AchievementStatDefinition {
+  id?: string
+  key?: string
+  statKey?: string
+  name?: string
+  label?: string
+  description?: string
+  unit?: string
+  valueType?: string
+  [key: string]: unknown
+}
+
+export interface AchievementCondition {
+  statKey?: string
+  key?: string
+  threshold?: number
+  targetValue?: number
+  requiredValue?: number
+  value?: number
+  [key: string]: unknown
+}
+
+export interface Achievement {
+  id: string
+  key?: string
+  code?: string
+  name?: string
+  title?: string
+  description?: string
+  iconUrl?: string
+  icon?: string
+  statKey?: string
+  threshold?: number
+  targetValue?: number
+  requiredValue?: number
+  condition?: AchievementCondition
+  isActive?: boolean
+  isHidden?: boolean
+  hidden?: boolean
+  isSecret?: boolean
+  unlockedCount?: number
+  unlockCount?: number
+  awardedCount?: number
+  createdAt?: string
+  updatedAt?: string
+  [key: string]: unknown
+}
+
 export interface QuestObjective {
   id?: string
   name?: string
