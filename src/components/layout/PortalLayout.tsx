@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores'
 import {
+  Award,
   BarChart3,
   History,
   Trophy,
@@ -25,6 +26,7 @@ export default function PortalLayout() {
     { path: '/portal', label: 'Dữ liệu người chơi', icon: BarChart3, exact: true },
     { path: '/portal/history', label: 'Lịch sử chơi', icon: History },
     { path: '/portal/ranking', label: 'Bảng xếp hạng', icon: Trophy },
+    { path: '/portal/achievements', label: 'Thành tựu', icon: Award },
     { path: '/transaction', label: 'Nạp tiền', icon: Coins },
   ]
 

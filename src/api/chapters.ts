@@ -17,6 +17,13 @@ export const chaptersApi = {
     return response.data
   },
 
+  updateParams: async (id: string, params: Record<string, number | null>): Promise<Chapter> => {
+    const response = await queueApiRequest(() =>
+      api.put<Chapter>(`/api/mod/chapters/${id}`, { params }),
+    )
+    return response.data
+  },
+
   delete: async (id: string): Promise<void> => {
     await queueApiRequest(() => api.delete(`/api/mod/chapters/${id}`))
   },

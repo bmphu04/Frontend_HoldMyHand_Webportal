@@ -318,6 +318,8 @@ export interface Chapter {
   orderIndex: number
   description: string
   isActive?: boolean
+  scene?: string
+  params?: LevelParam[]
 }
 
 export interface Quest {
@@ -328,6 +330,8 @@ export interface Quest {
   orderIndex: number
   chapterId: string
   isActive?: boolean
+  questKey?: string
+  params?: LevelParam[]
   slug?: string
   objectives?: QuestObjective[]
   goals?: QuestObjective[]
@@ -337,6 +341,68 @@ export interface Quest {
   goldReward?: number
   createdAt?: string
   updatedAt?: string
+}
+
+export interface LevelParam {
+  key: string
+  label: string
+  unit?: string
+  description?: string
+  default: number
+  min: number
+  max: number
+  value: number
+  overridden?: boolean
+}
+
+// ─── Achievements (Admin / Moderator) ──────────────────────────
+
+export interface AchievementStatDefinition {
+  id?: string
+  key?: string
+  statKey?: string
+  name?: string
+  label?: string
+  description?: string
+  unit?: string
+  valueType?: string
+  [key: string]: unknown
+}
+
+export interface AchievementCondition {
+  statKey?: string
+  key?: string
+  threshold?: number
+  targetValue?: number
+  requiredValue?: number
+  value?: number
+  [key: string]: unknown
+}
+
+export interface Achievement {
+  id: string
+  key?: string
+  code?: string
+  name?: string
+  title?: string
+  description?: string
+  iconUrl?: string
+  icon?: string
+  statKey?: string
+  threshold?: number
+  targetValue?: number
+  requiredValue?: number
+  condition?: AchievementCondition
+  isActive?: boolean
+  isHidden?: boolean
+  hidden?: boolean
+  isSecret?: boolean
+  unlockedCount?: number
+  unlockCount?: number
+  awardedCount?: number
+  createdAt?: string
+  updatedAt?: string
+  [key: string]: unknown
 }
 
 export interface QuestObjective {
@@ -609,25 +675,56 @@ export interface AdminWalletTransactionsResponse {
 export interface PlayerBestChapterTime {
   chapterId?: string
   chapterName?: string
+  name?: string
   scene?: string
+  orderIndex?: number
+  bestTimeSec?: number | null
   bestTimeSeconds?: number
   bestDurationSeconds?: number
+  clears?: number
 }
 
 export interface PlayerStatsResponse {
+  profileId?: string
+  displayName?: string
   totalMatches?: number
   totalGames?: number
   completedMatches?: number
   completedGames?: number
   abandonedMatches?: number
   abandonedGames?: number
+  abortedMatches?: number
   cancelledMatches?: number
+  activeMatches?: number
   completionRate?: number
+  totalOnlineSec?: number
   totalOnlineSeconds?: number
   totalPlaytimeSeconds?: number
   totalPlaytimeMin?: number
   bestTimes?: PlayerBestChapterTime[]
   chapterBestTimes?: PlayerBestChapterTime[]
+  bestChapterTimes?: PlayerBestChapterTime[]
+  chaptersCleared?: number
+  totalChapterClears?: number
+  fullGameClears?: number
+  bestFullGameTimeSec?: number | null
+  firstPlayedAt?: string
+  lastPlayedAt?: string
+}
+
+export interface PlayerMatchPartner {
+  profileId?: string
+  accountId?: string
+  displayName?: string
+  avatarUrl?: string
+  role?: string
+  lastPing?: string
+}
+
+export interface PlayerMatchStartChapter {
+  chapterId?: string
+  scene?: string
+  name?: string
 }
 
 export interface PlayerMatchItem {
@@ -639,15 +736,23 @@ export interface PlayerMatchItem {
   chapterName?: string
   scene?: string
   role?: string
+  myRole?: string
+  partner?: PlayerMatchPartner
+  startChapter?: PlayerMatchStartChapter
   partnerUsername?: string
   partnerDisplayName?: string
   status?: string
   startedAt?: string
   endedAt?: string
   createdAt?: string
+  durationSec?: number
   durationSeconds?: number
   totalDurationSeconds?: number
   durationMin?: number
+  chaptersCompleted?: number
+  chapterTimeSec?: number
+  fullRun?: boolean
+  fullRunTimeSec?: number | null
   totalScore?: number
   score?: number
 }
@@ -671,8 +776,11 @@ export interface MatchChapterDetail {
   scene?: string
   orderIndex?: number
   status?: string
+  durationSec?: number
   durationSeconds?: number
   timeSeconds?: number
+  timeSource?: string
+  completedAt?: string
   startedAt?: string
   endedAt?: string
   stats?: Record<string, unknown>
@@ -703,11 +811,20 @@ export interface PlayerMatchDetailResponse {
   lobbyCode?: string
   status?: string
   role?: string
+  myRole?: string
+  partner?: PlayerMatchPartner
+  players?: PlayerMatchPartner[]
+  startChapter?: PlayerMatchStartChapter
+  currentChapter?: PlayerMatchStartChapter
   startedAt?: string
   endedAt?: string
+  durationSec?: number
   durationSeconds?: number
   totalDurationSeconds?: number
   fullGameDurationSeconds?: number
+  lastActivityAt?: string
+  fullRun?: boolean
+  fullRunTimeSec?: number | null
   dad?: RankingPairPlayer
   child?: RankingPairPlayer
   dadUsername?: string

@@ -110,7 +110,10 @@ const STAT_LABEL_MAP: Record<string, string> = {
   questsCompleted: 'Quest hoàn thành',
   chaptersCompleted: 'Màn hoàn thành',
   durationSeconds: 'Thời gian (giây)',
+  durationSec: 'Thời gian',
   totalDurationSeconds: 'Tổng thời gian (giây)',
+  chapterTimeSec: 'Tổng thời gian qua màn',
+  fullRunTimeSec: 'Thời gian hoàn thành toàn bộ',
 }
 
 function formatStatLabel(key: string): string {
@@ -144,7 +147,8 @@ function extractPrimitiveEntries(obj?: Record<string, unknown> | null): [string,
   for (const [key, val] of Object.entries(obj)) {
     if (ignored.has(key) || val === null || val === undefined) continue
     if (typeof val === 'number') {
-      if (key.toLowerCase().includes('second')) {
+      const normalizedKey = key.toLowerCase()
+      if (normalizedKey.includes('second') || normalizedKey.endsWith('sec')) {
         entries.push([formatStatLabel(key), formatDuration(val)])
       } else {
         entries.push([formatStatLabel(key), val.toLocaleString('en-US')])
@@ -252,8 +256,9 @@ export default function PortalHistory() {
   const totalMatches = stats?.totalMatches ?? stats?.totalGames ?? total
   const completedMatches = stats?.completedMatches ?? stats?.completedGames ?? 0
   const abandonedMatches = stats?.abandonedMatches ?? stats?.abandonedGames ?? 0
-  const cancelledMatches = stats?.cancelledMatches ?? 0
+  const cancelledMatches = stats?.abortedMatches ?? stats?.cancelledMatches ?? 0
   const totalOnlineSeconds =
+    stats?.totalOnlineSec ??
     stats?.totalOnlineSeconds ??
     stats?.totalPlaytimeSeconds ??
     (stats?.totalPlaytimeMin ? stats.totalPlaytimeMin * 60 : 0)
@@ -267,16 +272,19 @@ export default function PortalHistory() {
     matchDetail?.totals || matchDetail?.totalStats || matchDetail?.summary || matchDetail?.stats
   )
   const detailDuration =
+    matchDetail?.durationSec ??
     matchDetail?.fullGameDurationSeconds ??
     matchDetail?.totalDurationSeconds ??
     matchDetail?.durationSeconds ??
     null
   const detailDadName =
+    matchDetail?.players?.find((player) => player.role?.toLowerCase() === 'dad')?.displayName ||
     matchDetail?.dad?.displayName ||
     matchDetail?.dad?.username ||
     matchDetail?.dadUsername ||
     '--'
   const detailChildName =
+    matchDetail?.players?.find((player) => player.role?.toLowerCase() === 'child')?.displayName ||
     matchDetail?.child?.displayName ||
     matchDetail?.child?.username ||
     matchDetail?.childUsername ||
@@ -452,14 +460,17 @@ export default function PortalHistory() {
               const BadgeIcon = badge.icon
               const matchId = match.id || match.sessionId || match.matchId
               const title =
+                match.startChapter?.name ||
                 match.chapterName ||
+                match.startChapter?.scene ||
                 match.scene ||
                 (match.lobbyCode ? `Phòng ${match.lobbyCode}` : `Trận #${idx + 1}`)
               const durationSec =
+                match.durationSec ??
                 match.durationSeconds ??
                 match.totalDurationSeconds ??
                 (match.durationMin ? match.durationMin * 60 : null)
-              const partner = match.partnerDisplayName || match.partnerUsername
+              const partner = match.partner?.displayName || match.partnerDisplayName || match.partnerUsername
 
               return (
                 <div
@@ -488,9 +499,9 @@ export default function PortalHistory() {
                         >
                           {badge.label}
                         </span>
-                        {match.role && (
+                        {(match.myRole || match.role) && (
                           <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-300">
-                            Vai {match.role}
+                            Vai {match.myRole || match.role}
                           </span>
                         )}
                       </div>
@@ -698,7 +709,7 @@ export default function PortalHistory() {
                       ) : (
                         <div className="space-y-3">
                           {detailChapters.map((ch, idx) => {
-                            const chDuration = ch.durationSeconds ?? ch.timeSeconds ?? null
+                            const chDuration = ch.durationSec ?? ch.durationSeconds ?? ch.timeSeconds ?? null
                             const chStats = extractPrimitiveEntries(
                               (ch.stats || ch.metrics || ch) as Record<string, unknown>
                             )

@@ -2,6 +2,11 @@ import api, { queueApiRequest } from '@/lib/api'
 import type { Quest, PaginatedResponse } from '@/types'
 
 export const questsApi = {
+  getAllForLevelParams: async (): Promise<Quest[]> => {
+    const response = await queueApiRequest(() => api.get<Quest[]>('/api/mod/quests'))
+    return response.data
+  },
+
   getAll: async (params?: {
     page?: number
     pageSize?: number
@@ -26,6 +31,13 @@ export const questsApi = {
 
   update: async (id: string, data: Partial<Quest>): Promise<Quest> => {
     const response = await queueApiRequest(() => api.put<Quest>(`/api/mod/quests/${id}`, data))
+    return response.data
+  },
+
+  updateParams: async (id: string, params: Record<string, number | null>): Promise<Quest> => {
+    const response = await queueApiRequest(() =>
+      api.put<Quest>(`/api/mod/quests/${id}`, { params }),
+    )
     return response.data
   },
 

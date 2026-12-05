@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { chaptersApi, questsApi } from '@/api'
+import LevelParameters from './LevelParameters'
 import {
   Check,
   ChevronDown,
@@ -12,6 +13,7 @@ import {
   Power,
   RefreshCw,
   ScrollText,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react'
@@ -31,7 +33,7 @@ function createEmptyQuest(chapterId: string, orderIndex: number): QuestFormData 
   }
 }
 
-export default function QuestManagement() {
+function ChapterQuestManager() {
   const navigate = useNavigate()
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [chaptersLoading, setChaptersLoading] = useState(true)
@@ -676,6 +678,61 @@ export default function QuestManagement() {
           </section>
         </div>
       )}
+    </div>
+  )
+}
+
+export default function QuestManagement() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeView = searchParams.get('view') === 'params' ? 'params' : 'management'
+
+  const selectView = (view: 'management' | 'params') => {
+    setSearchParams(view === 'params' ? { view: 'params' } : {}, { replace: true })
+  }
+
+  return (
+    <div className="space-y-6">
+      <div
+        role="tablist"
+        aria-label="Quản lý Chapter và Quest"
+        className="inline-flex max-w-full gap-1 rounded-xl border border-white/10 bg-[#090d16]/80 p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === 'management'}
+          onClick={() => selectView('management')}
+          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-bold transition-colors sm:px-4 ${
+            activeView === 'management'
+              ? 'bg-amber-400 text-slate-950 shadow-sm'
+              : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+          }`}
+        >
+          <ScrollText className="h-3.5 w-3.5" />
+          Chapter &amp; Quest
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === 'params'}
+          onClick={() => selectView('params')}
+          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-bold transition-colors sm:px-4 ${
+            activeView === 'params'
+              ? 'bg-amber-400 text-slate-950 shadow-sm'
+              : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+          }`}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Tham số màn chơi
+        </button>
+      </div>
+
+      <div role="tabpanel" hidden={activeView !== 'management'}>
+        <ChapterQuestManager />
+      </div>
+      <div role="tabpanel" hidden={activeView !== 'params'}>
+        <LevelParameters />
+      </div>
     </div>
   )
 }

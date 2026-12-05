@@ -157,7 +157,7 @@ export default function PortalHome() {
     legacyHistory?.abandonedGames ??
     0
 
-  const cancelledMatches = stats?.cancelledMatches ?? 0
+  const cancelledMatches = stats?.abortedMatches ?? stats?.cancelledMatches ?? 0
 
   const completionRate = useMemo(() => {
     if (typeof stats?.completionRate === 'number') {
@@ -172,6 +172,7 @@ export default function PortalHome() {
   }, [stats?.completionRate, totalMatches, completedMatches])
 
   const totalOnlineSeconds = useMemo(() => {
+    if (typeof stats?.totalOnlineSec === 'number') return stats.totalOnlineSec
     if (typeof stats?.totalOnlineSeconds === 'number') return stats.totalOnlineSeconds
     if (typeof stats?.totalPlaytimeSeconds === 'number') return stats.totalPlaytimeSeconds
     if (typeof stats?.totalPlaytimeMin === 'number') return stats.totalPlaytimeMin * 60
@@ -214,6 +215,7 @@ export default function PortalHome() {
         counts[idx] += 1
         weekMatches += 1
         const dur =
+          m.durationSec ??
           m.durationSeconds ??
           m.totalDurationSeconds ??
           (m.durationMin ? m.durationMin * 60 : 0)
@@ -463,10 +465,13 @@ export default function PortalHome() {
                 const statusMeta = getStatusMeta(match.status)
                 const StatusIcon = statusMeta.icon
                 const title =
+                  match.startChapter?.name ||
                   match.chapterName ||
+                  match.startChapter?.scene ||
                   match.scene ||
                   (match.lobbyCode ? `Phòng ${match.lobbyCode}` : `Trận đấu #${idx + 1}`)
                 const durationSec =
+                  match.durationSec ??
                   match.durationSeconds ??
                   match.totalDurationSeconds ??
                   (match.durationMin ? match.durationMin * 60 : 0)
@@ -490,7 +495,7 @@ export default function PortalHome() {
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5 truncate">
                           {formatRelativeDate(match.startedAt || match.createdAt)} ·{' '}
-                          {match.role ? `Vai ${match.role}` : '2 người chơi'}
+                          {match.myRole || match.role ? `Vai ${match.myRole || match.role}` : '2 người chơi'}
                         </p>
                       </div>
                     </div>
