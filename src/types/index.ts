@@ -386,6 +386,7 @@ export interface UpdateCoinPackageRequest {
 export interface WalletPackagesResponse {
   packages: WalletPackage[]
   sandboxEnabled?: boolean
+  paymentEnabled?: boolean
 }
 
 export interface WalletBalanceResponse {
@@ -394,6 +395,25 @@ export interface WalletBalanceResponse {
   coinBalance?: number
   packages?: WalletPackage[]
   sandboxEnabled?: boolean
+  paymentEnabled?: boolean
+}
+
+export interface WalletOrderResponse {
+  orderCode: string
+  qrUrl?: string
+  status: 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELLED' | 'FAILED' | string
+  packageId?: string
+  packageName?: string
+  amountVnd?: number
+  coins?: number
+  balance?: number
+  newBalance?: number
+  transactionId?: string
+  expiresAt?: string
+  bankName?: string
+  accountNumber?: string
+  accountName?: string
+  transferContent?: string
 }
 
 export interface WalletTopUpRequest {
