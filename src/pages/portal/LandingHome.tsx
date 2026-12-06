@@ -17,6 +17,7 @@ import {
   Zap,
   Sparkles,
   Coins,
+  Download,
 } from 'lucide-react'
 import { notify } from '@/lib/toast'
 import ParticleCanvas from '@/components/landing/ParticleCanvas'
@@ -34,6 +35,8 @@ const HERO_BANNER = {
     'Cùng nhau khám phá những miền đất kỳ diệu, nơi mỗi thử thách đều vui hơn khi có một người bạn bên cạnh.',
   bgImage: '/banner_castle.jpg',
 }
+
+const GAME_DOWNLOAD_URL = 'https://drive.google.com/drive/folders/1GOOKvbvLQEkJFVqdUTowaiMUXdSa63az'
 
 const GAME_WORLDS = [
   {
@@ -536,6 +539,17 @@ export default function LandingHome() {
 
               <Mounted delay={0.8}>
                 <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <motion.a
+                    href={GAME_DOWNLOAD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.94 }}
+                    className="inline-flex items-center gap-2 px-5 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-sm font-extrabold rounded-xl shadow-[0_0_24px_rgba(245,158,11,0.4)] hover:from-amber-300 hover:to-orange-400 transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Tải game
+                  </motion.a>
                   {isAuthenticated && (
                     <motion.button
                       whileHover={{ scale: 1.04 }}
