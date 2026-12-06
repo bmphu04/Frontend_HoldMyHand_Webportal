@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import VanillaTilt from 'vanilla-tilt'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import {
   Gamepad2,
   ArrowRight,

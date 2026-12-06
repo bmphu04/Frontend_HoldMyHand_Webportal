@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import { notify } from '@/lib/toast'
 import { ArrowLeft, User, KeyRound, Mail, Eye, EyeOff, Gamepad2, X, Scan, Type, Sliders, Circle } from 'lucide-react'
 

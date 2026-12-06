@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import {
   Award,
   BarChart3,

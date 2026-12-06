@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { gameApi } from '@/api'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import {
   Crown,
   Flag,

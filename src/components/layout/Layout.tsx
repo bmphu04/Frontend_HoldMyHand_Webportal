@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import { LayoutGrid, Users, Gamepad2, FileText, Coins, ShoppingBag, Wallet } from 'lucide-react'
 import Sidebar from './Sidebar'
 import CosmicBackground from './CosmicBackground'

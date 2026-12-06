@@ -32,17 +32,15 @@ export default function ModDashboard() {
   useEffect(() => {
     const loadStats = async () => {
       try {
-        const characters = await charactersApi.getAll().catch(() => [])
-        const chapters = await chaptersApi.getAll().catch(() => [])
-        let totalQuests = 0
-        for (const ch of chapters) {
-          const quests = await questsApi.getByChapter(ch.id).catch(() => [])
-          totalQuests += quests.length
-        }
+        const [characters, chapters, questResult] = await Promise.all([
+          charactersApi.getAll().catch(() => []),
+          chaptersApi.getAll().catch(() => []),
+          questsApi.getAll({ page: 1, pageSize: 1 }).catch(() => null),
+        ])
         setStats({
           totalCharacters: characters.length,
           totalChapters: chapters.length,
-          totalQuests,
+          totalQuests: questResult?.totalCount ?? questResult?.items?.length ?? 0,
         })
       } catch (error) {
         console.error('Failed to load stats:', error)

@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import axios from 'axios'
 import { walletApi } from '@/api'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import { notify } from '@/lib/toast'
 import type { WalletOrderResponse, WalletPackage } from '@/types'
 

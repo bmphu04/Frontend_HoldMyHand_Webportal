@@ -1,37 +1,51 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 import { useAuthStore } from './stores/authStore'
-import Login from './pages/auth/Login'
-import Register from './pages/auth/Register'
-import PortalLayout from './components/layout/PortalLayout'
-import AdminLayout from './components/layout/Layout'
-import ModeratorLayout from './components/layout/ModeratorLayout'
-import {
-  LandingHome,
-  PortalAchievements,
-  PortalHome,
-  PortalHistory,
-  PortalRanking,
-} from './pages/portal'
-import { Transaction } from './pages/transaction'
-import AdminDashboard from './pages/admin/Dashboard'
-import AccountManagement from './pages/admin/AccountManagement'
-import AuditLogs from './pages/admin/AuditLogs'
-import ActiveRooms from './pages/admin/ActiveRooms'
-import CoinPackages from './pages/admin/CoinPackages'
-import PurchaseTransactions from './pages/admin/PurchaseTransactions'
-import WalletTransactions from './pages/admin/WalletTransactions'
-import ModDashboard from './pages/moderator/Dashboard'
-import CharacterStats from './pages/moderator/CharacterStats'
-import QuestManagement from './pages/moderator/QuestManagement'
-import QuestDetail from './pages/moderator/QuestDetail'
-import AchievementManagement from './pages/moderator/AchievementManagement'
+
+const Login = lazy(() => import('./pages/auth/Login'))
+const Register = lazy(() => import('./pages/auth/Register'))
+const LandingHome = lazy(() => import('./pages/portal/LandingHome'))
+const Transaction = lazy(() => import('./pages/transaction/Transaction'))
+
+const PortalLayout = lazy(() => import('./components/layout/PortalLayout'))
+const PortalHome = lazy(() => import('./pages/portal/Home'))
+const PortalHistory = lazy(() => import('./pages/portal/History'))
+const PortalRanking = lazy(() => import('./pages/portal/Ranking'))
+const PortalAchievements = lazy(() => import('./pages/portal/Achievements'))
+
+const AdminLayout = lazy(() => import('./components/layout/Layout'))
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
+const AccountManagement = lazy(() => import('./pages/admin/AccountManagement'))
+const AuditLogs = lazy(() => import('./pages/admin/AuditLogs'))
+const ActiveRooms = lazy(() => import('./pages/admin/ActiveRooms'))
+const CoinPackages = lazy(() => import('./pages/admin/CoinPackages'))
+const PurchaseTransactions = lazy(() => import('./pages/admin/PurchaseTransactions'))
+const WalletTransactions = lazy(() => import('./pages/admin/WalletTransactions'))
+
+const ModeratorLayout = lazy(() => import('./components/layout/ModeratorLayout'))
+const ModDashboard = lazy(() => import('./pages/moderator/Dashboard'))
+const CharacterStats = lazy(() => import('./pages/moderator/CharacterStats'))
+const QuestManagement = lazy(() => import('./pages/moderator/QuestManagement'))
+const QuestDetail = lazy(() => import('./pages/moderator/QuestDetail'))
+const AchievementManagement = lazy(() => import('./pages/moderator/AchievementManagement'))
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#080b12] text-slate-300">
+      <div className="flex items-center gap-3 text-sm font-semibold">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-amber-400/30 border-t-amber-400" />
+        Đang tải giao diện...
+      </div>
+    </div>
+  )
+}
 
 function ProtectedRoute({
   children,
   allowedRoles,
 }: {
-  children: React.ReactNode
+  children: ReactNode
   allowedRoles?: string[]
 }) {
   const { isAuthenticated, user } = useAuthStore()
@@ -52,7 +66,8 @@ function ProtectedRoute({
 
 function App() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
       {/* Public Game Portal Homepage */}
       <Route path="/" element={<LandingHome />} />
 
@@ -119,7 +134,8 @@ function App() {
 
       {/* Fallback to homepage */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   )
 }
 

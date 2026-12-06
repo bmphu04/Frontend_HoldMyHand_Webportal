@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNotificationStore } from '@/stores'
+import { useNotificationStore } from '@/stores/notificationStore'
 import {
   ArrowRight,
   CircleHelp,

@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User, LoginRequest, LoginResponse, RegisterRequest } from '@/types'
-import { authApi } from '@/api'
+import { authApi } from '@/api/auth'
+import { invalidateRequestCache } from '@/lib/requestCache'
 
 interface AuthState {
   user: User | null
@@ -95,6 +96,7 @@ export const useAuthStore = create<AuthState>()(
         }
         localStorage.removeItem('accessToken')
         localStorage.removeItem('refreshToken')
+        invalidateRequestCache()
         set({
           user: null,
           accessToken: null,

@@ -1,5 +1,5 @@
-import { authApi } from '@/api'
-import { useAuthStore } from '@/stores'
+import { authApi } from '@/api/auth'
+import { useAuthStore } from '@/stores/authStore'
 import { notify } from '@/lib/toast'
 import type { LoginResponse } from '@/types'
 

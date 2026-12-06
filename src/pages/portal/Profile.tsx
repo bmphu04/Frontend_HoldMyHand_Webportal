@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { profileApi } from '@/api'
 import { MagicCard, Button } from '@/components/ui'
-import { useNotificationStore } from '@/stores'
+import { useNotificationStore } from '@/stores/notificationStore'
 import { Save, Lock, User as UserIcon, Camera } from 'lucide-react'
 import type { ProfileResponse } from '@/types'
 
