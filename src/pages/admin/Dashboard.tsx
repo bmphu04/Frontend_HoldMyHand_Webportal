@@ -85,7 +85,9 @@ export default function AdminDashboard() {
   const [rooms, setRooms] = useState<AdminLiveRoom[]>([])
   const [liveSummary, setLiveSummary] = useState<AdminLiveRoomsResponse['summary']>(undefined)
   const [logs, setLogs] = useState<ModActionLog[]>([])
-  const [loading, setLoading] = useState(false)
+  const [accountsLoading, setAccountsLoading] = useState(true)
+  const [roomsLoading, setRoomsLoading] = useState(true)
+  const [logsLoading, setLogsLoading] = useState(true)
 
   const loadRevenueOnly = useCallback(async (targetGroupBy: RevenueGroupBy) => {
     setRevenueLoading(true)
@@ -100,41 +102,45 @@ export default function AdminDashboard() {
   }, [])
 
   // Fetch all 4 APIs in parallel on mount & on manual refresh
-  const loadData = useCallback(async (targetGroupBy: RevenueGroupBy) => {
-    setLoading(true)
+  const loadData = useCallback(async (
+    targetGroupBy: RevenueGroupBy,
+    forceRefresh = false,
+  ) => {
     setRevenueLoading(true)
+    setAccountsLoading(true)
+    setRoomsLoading(true)
+    setLogsLoading(true)
     setRevenueError('')
-    try {
-      const [revRes, liveRes, accRes, logRes] = await Promise.allSettled([
-        adminFinanceApi.getRevenue(targetGroupBy),
-        roomsApi.getLiveRooms(),
-        accountsApi.getAll(),
-        accountsApi.getLogs(),
-      ])
 
-      if (revRes.status === 'fulfilled') {
-        setRevenue(revRes.value)
-      } else {
-        setRevenueError('Không thể tải thống kê doanh thu.')
-      }
+    const revenueRequest = adminFinanceApi.getRevenue(targetGroupBy)
+      .then(setRevenue)
+      .catch(() => setRevenueError('Không thể tải thống kê doanh thu.'))
+      .finally(() => setRevenueLoading(false))
 
-      if (liveRes.status === 'fulfilled') {
-        setRooms(liveRes.value.rooms)
-        setLiveSummary(liveRes.value.summary)
-      }
+    const roomsRequest = roomsApi.getLiveRooms()
+      .then((data) => {
+        setRooms(data.rooms)
+        setLiveSummary(data.summary)
+      })
+      .finally(() => setRoomsLoading(false))
 
-      if (accRes.status === 'fulfilled') {
-        setAccounts(accRes.value)
-      }
+    const accountsRequest = accountsApi.getAll(forceRefresh)
+      .then(setAccounts)
+      .finally(() => setAccountsLoading(false))
 
-      if (logRes.status === 'fulfilled') {
-        setLogs(logRes.value.slice(0, 5))
-      }
-    } finally {
-      setLoading(false)
-      setRevenueLoading(false)
-    }
+    const logsRequest = accountsApi.getLogs(forceRefresh)
+      .then((data) => setLogs(data.slice(0, 5)))
+      .finally(() => setLogsLoading(false))
+
+    await Promise.allSettled([
+      revenueRequest,
+      roomsRequest,
+      accountsRequest,
+      logsRequest,
+    ])
   }, [])
+
+  const loading = revenueLoading || accountsLoading || roomsLoading || logsLoading
 
   useEffect(() => {
     void loadData(groupBy)
@@ -147,6 +153,7 @@ export default function AdminDashboard() {
       onData: (data) => {
         setRooms(data.rooms)
         if (data.summary) setLiveSummary(data.summary)
+        setRoomsLoading(false)
       },
     })
     return () => unsubscribe()
@@ -177,6 +184,13 @@ export default function AdminDashboard() {
     banned: bannedPlayers,
   }
 
+  const valueLoading: Record<string, boolean> = {
+    total: !revenue && accounts.length === 0 && revenueLoading && accountsLoading,
+    inMatch: !liveSummary && rooms.length === 0 && roomsLoading,
+    rooms: !liveSummary && rooms.length === 0 && roomsLoading,
+    banned: accounts.length === 0 && accountsLoading,
+  }
+
   return (
     <motion.div
       variants={containerVariants}
@@ -201,7 +215,7 @@ export default function AdminDashboard() {
             <span>Vừa cập nhật</span>
           </div>
           <motion.button
-            onClick={() => void loadData(groupBy)}
+            onClick={() => void loadData(groupBy, true)}
             disabled={loading}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.95 }}
@@ -267,7 +281,7 @@ export default function AdminDashboard() {
                   transition={{ duration: 0.5 }}
                   className="text-3xl font-extrabold text-white my-1 tracking-tight"
                 >
-                  {values[s.key].toLocaleString()}
+                  {valueLoading[s.key] ? '…' : values[s.key].toLocaleString()}
                 </motion.div>
                 <p className="text-[11px] text-slate-500 font-normal">{s.sub}</p>
               </MagicCard>
@@ -300,7 +314,13 @@ export default function AdminDashboard() {
                 </motion.div>
               </div>
               <div className="pt-4">
-                {logs.length === 0 ? (
+                {logsLoading && logs.length === 0 ? (
+                  <div className="space-y-3 py-2" aria-label="Đang tải hoạt động">
+                    {[1, 2, 3, 4].map((item) => (
+                      <div key={item} className="h-9 animate-pulse rounded-lg bg-white/[0.04]" />
+                    ))}
+                  </div>
+                ) : logs.length === 0 ? (
                   <div className="py-12 flex flex-col items-center justify-center text-center">
                     <div className="w-12 h-12 rounded-full bg-slate-800/60 border border-slate-700/50 flex items-center justify-center text-slate-400 mb-3">
                       <Activity className="w-6 h-6" />
@@ -317,7 +337,7 @@ export default function AdminDashboard() {
                         key={log.id}
                         initial={{ opacity: 0, x: -12 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.6 + i * 0.05, duration: 0.5 }}
+                        transition={{ delay: i * 0.05, duration: 0.35 }}
                         className="py-2.5 flex items-center justify-between text-xs hover:bg-white/[0.02] px-2 rounded transition-colors"
                       >
                         <div className="flex items-center gap-2.5">
@@ -369,7 +389,13 @@ export default function AdminDashboard() {
                 </motion.div>
               </div>
               <div className="pt-4">
-                {rooms.length === 0 ? (
+                {roomsLoading && rooms.length === 0 ? (
+                  <div className="space-y-3 py-2" aria-label="Đang tải phòng chơi">
+                    {[1, 2, 3, 4].map((item) => (
+                      <div key={item} className="h-12 animate-pulse rounded-lg bg-white/[0.04]" />
+                    ))}
+                  </div>
+                ) : rooms.length === 0 ? (
                   <div className="py-12 flex flex-col items-center justify-center text-center">
                     <div className="w-12 h-12 rounded-full bg-slate-800/60 border border-slate-700/50 flex items-center justify-center text-slate-400 mb-3">
                       <Gamepad2 className="w-6 h-6" />
@@ -386,7 +412,7 @@ export default function AdminDashboard() {
                         key={room.sessionId || room.id || `${room.lobbyCode}-${i}`}
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.5 + i * 0.08 }}
+                        transition={{ delay: i * 0.06 }}
                         whileHover={{ x: 4 }}
                         className="p-3 rounded-lg bg-slate-900/60 border border-slate-800 flex items-center justify-between text-xs hover:border-amber-400/30 transition-colors"
                       >
@@ -447,7 +473,15 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/40 text-slate-300">
-                {accounts.length === 0 ? (
+                {accountsLoading && accounts.length === 0 ? (
+                  [1, 2, 3].map((item) => (
+                    <tr key={item} className="animate-pulse">
+                      <td colSpan={5} className="py-2 px-3">
+                        <div className="h-10 rounded-lg bg-white/[0.04]" />
+                      </td>
+                    </tr>
+                  ))
+                ) : accounts.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-slate-500">
                       Chưa có dữ liệu người chơi
@@ -459,7 +493,7 @@ export default function AdminDashboard() {
                       key={acc.id}
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.7 + i * 0.07 }}
+                      transition={{ delay: i * 0.05 }}
                       whileHover={{ backgroundColor: 'rgba(255,255,255,0.02)' }}
                       className="transition-colors"
                     >
