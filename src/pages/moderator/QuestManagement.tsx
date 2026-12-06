@@ -9,7 +9,6 @@ import {
   Layers,
   LoaderCircle,
   Pencil,
-  Plus,
   Power,
   RefreshCw,
   ScrollText,
@@ -192,15 +191,6 @@ function ChapterQuestManager() {
     } finally {
       setDeletingQuestId(null)
     }
-  }
-
-  const openCreateModal = (chapterId: string) => {
-    const existing = questsByChapter[chapterId] || []
-    const nextOrder = existing.reduce((max, q) => Math.max(max, q.orderIndex ?? 0), 0) + 1
-    setModalChapterId(chapterId)
-    setEditingQuestId(null)
-    setForm(createEmptyQuest(chapterId, nextOrder))
-    setModalOpen(true)
   }
 
   const openEditModal = (chapterId: string, quest: Quest) => {
@@ -428,14 +418,6 @@ function ChapterQuestManager() {
                       <p className="font-mono text-xs font-bold text-amber-300/90">
                         --- Quests của {chapter.name} ({chapterQuests.length}) ---
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => openCreateModal(chapter.id)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-amber-400 px-3 text-xs font-extrabold text-slate-950 transition-colors hover:bg-amber-300"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        Thêm Quest
-                      </button>
                     </div>
 
                     {isLoadingQuests ? (
