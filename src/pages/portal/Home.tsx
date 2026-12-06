@@ -98,40 +98,40 @@ export default function PortalHome() {
   const [matches, setMatches] = useState<PlayerMatchItem[]>([])
   const [ranking, setRanking] = useState<PlayerRankingMeResponse | null>(null)
   const [legacyHistory, setLegacyHistory] = useState<GameHistoryResponse | null>(null)
-  const [loading, setLoading] = useState<boolean>(true)
+  const [statsLoading, setStatsLoading] = useState(true)
+  const [matchesLoading, setMatchesLoading] = useState(true)
+  const [rankingLoading, setRankingLoading] = useState(true)
 
   const loadData = useCallback(async () => {
-    setLoading(true)
-    const [statsRes, matchesRes, rankingRes] = await Promise.allSettled([
-      gameApi.getMyStats(),
-      gameApi.getMyMatches({ page: 1, pageSize: 20 }),
-      gameApi.getMyRanking(),
-    ])
+    setStatsLoading(true)
+    setMatchesLoading(true)
+    setRankingLoading(true)
 
-    if (statsRes.status === 'fulfilled') {
-      setStats(statsRes.value)
-    }
-    if (matchesRes.status === 'fulfilled') {
-      const data = matchesRes.value
-      const list = Array.isArray(data)
-        ? data
-        : data.items || data.matches || data.data || []
-      setMatches(list)
-    }
-    if (rankingRes.status === 'fulfilled') {
-      setRanking(rankingRes.value)
-    }
+    const statsRequest = gameApi.getMyStats()
+      .then(setStats)
+      .catch(async () => {
+        try {
+          setLegacyHistory(await profileApi.getHistory())
+        } catch {
+          // Ignore fallback error; the remaining dashboard stays usable.
+        }
+      })
+      .finally(() => setStatsLoading(false))
 
-    if (statsRes.status === 'rejected') {
-      try {
-        const hist = await profileApi.getHistory()
-        setLegacyHistory(hist)
-      } catch {
-        // ignore fallback error
-      }
-    }
+    const matchesRequest = gameApi.getMyMatches({ page: 1, pageSize: 20 })
+      .then((data) => {
+        const list = Array.isArray(data)
+          ? data
+          : data.items || data.matches || data.data || []
+        setMatches(list)
+      })
+      .finally(() => setMatchesLoading(false))
 
-    setLoading(false)
+    const rankingRequest = gameApi.getMyRanking()
+      .then(setRanking)
+      .finally(() => setRankingLoading(false))
+
+    await Promise.allSettled([statsRequest, matchesRequest, rankingRequest])
   }, [])
 
   useEffect(() => {
@@ -273,7 +273,7 @@ export default function PortalHome() {
           {[
             {
               label: 'Trận đã chơi',
-              value: loading ? '...' : totalMatches.toLocaleString('en-US'),
+              value: statsLoading ? '...' : totalMatches.toLocaleString('en-US'),
               sub: `${abandonedMatches} bỏ dở · ${cancelledMatches} bị hủy`,
               icon: Gamepad2,
               iconClass: 'bg-pink-500/15 border-pink-500/30 text-pink-400',
@@ -281,7 +281,7 @@ export default function PortalHome() {
             },
             {
               label: 'Tỷ lệ hoàn thành',
-              value: loading ? '...' : `${completionRate}%`,
+              value: statsLoading ? '...' : `${completionRate}%`,
               sub: `${completedMatches} / ${totalMatches} trận hoàn thành`,
               icon: Trophy,
               iconClass: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
@@ -289,7 +289,7 @@ export default function PortalHome() {
             },
             {
               label: 'Thời gian chơi',
-              value: loading ? '...' : formatDuration(totalOnlineSeconds),
+              value: statsLoading ? '...' : formatDuration(totalOnlineSeconds),
               sub: `+${weeklyActivity.weekMatches} phiên trong 7 ngày qua`,
               icon: Clock,
               iconClass: 'bg-purple-500/15 border-purple-500/30 text-purple-400',
@@ -297,7 +297,7 @@ export default function PortalHome() {
             },
             {
               label: 'Hạng Full Game',
-              value: loading ? '...' : playerRank ? `#${playerRank}` : 'Chưa có',
+              value: rankingLoading ? '...' : playerRank ? `#${playerRank}` : 'Chưa có',
               sub: playerBestFullGameTime
                 ? `Kỷ lục: ${formatRaceTime(playerBestFullGameTime)}`
                 : 'Xem bảng xếp hạng →',
@@ -440,7 +440,7 @@ export default function PortalHome() {
             </Link>
           </div>
 
-          {loading ? (
+          {matchesLoading ? (
             <div className="space-y-3 flex-1">
               {[1, 2, 3].map((n) => (
                 <div

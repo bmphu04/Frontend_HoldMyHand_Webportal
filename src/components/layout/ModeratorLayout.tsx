@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import {
   Award,
   LayoutGrid,
@@ -26,19 +26,15 @@ export default function ModeratorLayout() {
   useEffect(() => {
     const loadStats = async () => {
       try {
-        const [chars, chaps] = await Promise.all([
+        const [chars, chaps, questResult] = await Promise.all([
           charactersApi.getAll().catch(() => []),
           chaptersApi.getAll().catch(() => []),
+          questsApi.getAll({ page: 1, pageSize: 1 }).catch(() => null),
         ])
-        let qCount = 0
-        for (const ch of chaps) {
-          const qList = await questsApi.getByChapter(ch.id).catch(() => [])
-          qCount += qList.length
-        }
         setStats({
           characters: chars.length,
           chapters: chaps.length,
-          quests: qCount,
+          quests: questResult?.totalCount ?? questResult?.items?.length ?? 0,
         })
       } catch (e) {
         console.error(e)

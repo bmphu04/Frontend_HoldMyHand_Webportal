@@ -1,5 +1,5 @@
 import api, { queueApiRequest } from '@/lib/api'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 import type {
   ActiveRoom,
   AdminLiveRoom,

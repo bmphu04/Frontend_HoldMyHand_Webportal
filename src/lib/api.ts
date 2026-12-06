@@ -1,22 +1,37 @@
 import axios from 'axios'
-import { useAuthStore } from '@/stores'
+import { useAuthStore } from '@/stores/authStore'
 
 let refreshPromise: Promise<void> | null = null
 let sessionExpired = false
-let apiRequestQueue: Promise<void> = Promise.resolve()
+const MAX_CONCURRENT_QUEUED_REQUESTS = 4
+let activeQueuedRequests = 0
+const queuedRequestResolvers: Array<() => void> = []
+
+function acquireRequestSlot(): Promise<void> {
+  if (activeQueuedRequests < MAX_CONCURRENT_QUEUED_REQUESTS) {
+    activeQueuedRequests += 1
+    return Promise.resolve()
+  }
+
+  return new Promise<void>((resolve) => {
+    queuedRequestResolvers.push(() => {
+      activeQueuedRequests += 1
+      resolve()
+    })
+  })
+}
+
+function releaseRequestSlot() {
+  activeQueuedRequests -= 1
+  queuedRequestResolvers.shift()?.()
+}
 
 export async function queueApiRequest<T>(request: () => Promise<T>): Promise<T> {
-  const previousRequest = apiRequestQueue
-  let releaseRequest!: () => void
-  apiRequestQueue = new Promise<void>((resolve) => {
-    releaseRequest = resolve
-  })
-
-  await previousRequest
+  await acquireRequestSlot()
   try {
     return await request()
   } finally {
-    releaseRequest()
+    releaseRequestSlot()
   }
 }
 
