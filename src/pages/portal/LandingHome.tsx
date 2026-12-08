@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import VanillaTilt from 'vanilla-tilt'
 import { useAuthStore } from '@/stores/authStore'
 import {
   Gamepad2,
@@ -12,15 +11,11 @@ import {
   Eye,
   EyeOff,
   LogOut,
-  Users,
-  Tv,
-  Zap,
   Sparkles,
   Coins,
   Download,
 } from 'lucide-react'
 import { notify } from '@/lib/toast'
-import ParticleCanvas from '@/components/landing/ParticleCanvas'
 import GlassHeader from '@/components/landing/GlassHeader'
 import Mounted from '@/components/landing/Mounted'
 
@@ -33,7 +28,7 @@ const HERO_BANNER = {
   titleLine2: 'Hai người bạn.',
   description:
     'Cùng nhau khám phá những miền đất kỳ diệu, nơi mỗi thử thách đều vui hơn khi có một người bạn bên cạnh.',
-  bgImage: '/banner_castle.jpg',
+  bgImage: '/banner-castle-wide.png',
 }
 
 const GAME_DOWNLOAD_URL = 'https://drive.google.com/drive/folders/1GOOKvbvLQEkJFVqdUTowaiMUXdSa63az'
@@ -41,68 +36,37 @@ const GAME_DOWNLOAD_URL = 'https://drive.google.com/drive/folders/1GOOKvbvLQEkJF
 const GAME_WORLDS = [
   {
     id: '01',
-    title: 'Lều đồ chơi diệu kỳ',
-    tag: 'PHIÊU LƯU · TƯỞNG TƯỢNG',
-    image: '/banner_castle.jpg',
+    title: 'Thành cổ trong đêm',
+    tag: 'KHÁM PHÁ · BÍ ẨN',
+    image: '/world-01-night-castle.png',
     description:
-      'Một vương quốc nhỏ được dựng nên từ chăn gối, khối gỗ và trí tưởng tượng của hai người bạn.',
-    accent: 'toybox',
+      'Theo con đường đá xuyên màn đêm, tiến về tòa thành cổ và khám phá những bí mật đang chờ phía trước.',
+    accent: 'night',
   },
   {
     id: '02',
-    title: 'Vũ trụ kỳ diệu',
-    tag: 'PHIÊU LƯU · KHÁM PHÁ',
-    image: '/banner_cosmic.jpg',
+    title: 'Vượt thủy môn',
+    tag: 'PHỐI HỢP · GIẢI ĐỐ',
+    image: '/world-02-water-gate.png',
     description:
-      'Bước vào vũ trụ đa sắc nơi mỗi hành tinh là một câu đố chờ hai bạn giải mã.',
-    accent: 'cosmic',
+      'Cùng điều khiển các cơ quan, vượt qua mặt nước và mở cánh cổng đá để tiếp tục hành trình.',
+    accent: 'water',
   },
   {
     id: '03',
-    title: 'Khu vườn bí mật',
-    tag: 'PHIÊU LƯU · THIÊN NHIÊN',
-    image: '/world-secret-garden.png',
+    title: 'Đường đua trên không',
+    tag: 'KỸ NĂNG · CHINH PHỤC',
+    image: '/world-03-sky-course.png',
     description:
-      'Khu vườn cổ tích ẩn giấu những sinh vật phát sáng giữa rừng cây xanh thẳm.',
-    accent: 'garden',
-  },
-]
-
-const COOP_FEATURES = [
-  {
-    icon: Tv,
-    title: 'Màn Hình Kép Động (Split-Screen)',
-    description:
-      'Góc nhìn đôi thời gian thực cho phép hai người chơi quan sát từng bước di chuyển và phối hợp hành động tức thì.',
-    animClass: 'animate-tv-flicker',
-  },
-  {
-    icon: Zap,
-    title: 'Cơ Chế Dây Tơ Duyên (Tethering)',
-    description:
-      'Liên kết 2 nhân vật bằng sợi dây năng lượng để đu qua vực sâu, truyền năng lượng và thực hiện các pha tung người ngoạn mục.',
-    animClass: 'animate-bolt',
-  },
-  {
-    icon: Gamepad2,
-    title: 'Minigame Đội Đối Kháng',
-    description:
-      'Hơn 20 trò chơi phụ vui nhộn ẩn giấu khắp bản đồ giúp giải trí và ganh đua điểm số dí dỏm cùng bạn chơi.',
-    animClass: '',
-  },
-  {
-    icon: Users,
-    title: "Friend's Pass Độc Quyền",
-    description:
-      'Chỉ cần 1 người tạo phòng, người còn lại có thể tham gia hoàn toàn miễn phí thông qua mã mời sảnh trực tuyến.',
-    animClass: 'animate-friend',
+      'Giữ thăng bằng, căn chuẩn từng bước nhảy và chinh phục đường đua gỗ lơ lửng giữa tầng mây.',
+    accent: 'sky',
   },
 ]
 
 const ACCENT_GRADIENT: Record<string, string> = {
-  toybox: 'from-orange-500 via-amber-500 to-rose-500',
-  cosmic: 'from-indigo-500 via-purple-600 to-fuchsia-600',
-  garden: 'from-emerald-500 via-teal-600 to-cyan-700',
+  night: 'from-emerald-400 via-amber-300 to-slate-950',
+  water: 'from-cyan-400 via-blue-500 to-emerald-400',
+  sky: 'from-sky-300 via-blue-500 to-orange-400',
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -123,7 +87,7 @@ function HeroBackground({ image }: { image: string }) {
 }
 
 // ──────────────────────────────────────────────────────────────────────────
-// World Card with vanilla-tilt 3D + framer-motion entrance
+// World Card with a staggered entrance and focused gameplay preview
 // ──────────────────────────────────────────────────────────────────────────
 function WorldCard({
   world,
@@ -134,121 +98,97 @@ function WorldCard({
   index: number
   onJoin: () => void
 }) {
-  const ref = useRef<HTMLDivElement | null>(null)
-  const tiltRef = useRef<HTMLDivElement | null>(null)
   const [hover, setHover] = useState(false)
-
-  useEffect(() => {
-    const el = tiltRef.current
-    if (!el) return
-    VanillaTilt.init(el, {
-      max: 12,
-      speed: 600,
-      scale: 1.04,
-      glare: true,
-      'max-glare': 0.18,
-      perspective: 1100,
-      transition: true,
-    })
-    return () => {
-      // @ts-expect-error - vanilla-tilt attaches destroy on element
-      el.vanillaTilt?.destroy?.()
-    }
-  }, [])
 
   return (
     <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 60 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
+      initial={{ opacity: 0, y: 48, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{
-        duration: 0.8,
-        delay: index * 0.15,
+        duration: 0.7,
+        delay: index * 0.12,
         ease: [0.16, 1, 0.3, 1],
       }}
-      whileHover={{ y: -8 }}
+      whileHover={{ y: -10 }}
+      whileTap={{ scale: 0.985 }}
       onHoverStart={() => setHover(true)}
       onHoverEnd={() => setHover(false)}
       onClick={onJoin}
-      data-tilt
-      className="group relative cursor-pointer"
-      style={{ transformStyle: 'preserve-3d' }}
+      className="group relative cursor-pointer focus-visible:outline-none"
     >
-      <div
-        ref={tiltRef}
-        className="relative rounded-2xl overflow-hidden aspect-[4/3] bg-slate-900 border border-white/10 transition-all duration-300"
-        style={{
+      <motion.div
+        className="relative aspect-[4/3] overflow-hidden rounded-2xl border bg-slate-900"
+        animate={{
+          borderColor: hover ? 'rgba(251,191,36,0.72)' : 'rgba(255,255,255,0.12)',
           boxShadow: hover
-            ? '0 0 0 1px rgba(243,178,46,0.6), 0 22px 60px -18px rgba(243,178,46,0.55)'
-            : '0 0 0 1px rgba(255,255,255,0.06)',
+            ? '0 24px 70px -26px rgba(245,158,11,0.7), 0 0 0 1px rgba(251,191,36,0.18)'
+            : '0 12px 36px -24px rgba(0,0,0,0.8)',
         }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
       >
         <motion.img
           src={world.image}
           alt={world.title}
-          className="w-full h-full object-cover"
-          animate={{ scale: hover ? 1.1 : 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="h-full w-full object-cover"
+          animate={{
+            scale: hover ? 1.065 : 1,
+            x: hover ? (index === 2 ? -5 : 5) : 0,
+          }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
         />
         <div
           className={`absolute inset-0 bg-gradient-to-t ${
             ACCENT_GRADIENT[world.accent]
           } mix-blend-overlay transition-opacity duration-500 ${
-            hover ? 'opacity-35' : 'opacity-0'
+            hover ? 'opacity-25' : 'opacity-0'
           }`}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
 
-        {/* Animated border runner */}
-        <div
-          className={`absolute inset-0 rounded-2xl pointer-events-none transition-opacity duration-500 ${
-            hover ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <div className="absolute inset-[-1px] rounded-2xl p-px">
-            <div className="absolute inset-0 animate-border-run rounded-2xl" />
-          </div>
-          <div className="absolute inset-0 rounded-2xl ring-1 ring-amber-400/40 animate-card-glow" />
-        </div>
-
-        {/* Inner mist reveal */}
-        <div
-          className={`absolute inset-0 transition-opacity duration-700 ${
-            hover ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <div className="absolute -bottom-12 left-0 right-0 h-32 bg-gradient-to-t from-white/15 to-transparent blur-2xl" />
-          <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(255,197,41,0.9)] animate-friend" />
-          <div className="absolute bottom-16 left-6 w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_8px_rgba(255,197,41,0.7)] animate-friend animation-delay-2000" />
-        </div>
+        {/* Light sweep */}
+        <motion.div
+          className="pointer-events-none absolute -inset-y-1/2 w-1/3 rotate-12 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-md"
+          initial={false}
+          animate={{ x: hover ? '420%' : '-160%', opacity: hover ? 1 : 0 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+        />
 
         {/* CTA Arrow */}
         <motion.div
-          className="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-amber-400 flex items-center justify-center text-slate-950 shadow-[0_0_20px_rgba(243,178,46,0.55)]"
+          className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-slate-950"
           animate={{
-            rotate: hover ? 360 : 0,
-            scale: hover ? 1.12 : 1,
+            scale: hover ? 1.1 : 1,
             boxShadow: hover
-              ? '0 0 36px rgba(243,178,46,0.95)'
-              : '0 0 20px rgba(243,178,46,0.55)',
+              ? '0 0 32px rgba(251,191,36,0.8)'
+              : '0 0 18px rgba(251,191,36,0.45)',
           }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
         >
-          <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+          <motion.span animate={{ x: hover ? 3 : 0 }} transition={{ duration: 0.25 }}>
+            <ArrowRight className="h-5 w-5 stroke-[2.5]" />
+          </motion.span>
         </motion.div>
 
         {/* Index tag */}
-        <div className="absolute top-4 left-4 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-mono text-amber-300 font-bold tracking-wider">
+        <motion.div
+          className="absolute left-4 top-4 rounded-full border border-white/10 bg-black/65 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-amber-300 backdrop-blur-md"
+          animate={{ y: hover ? -2 : 0, borderColor: hover ? 'rgba(251,191,36,0.5)' : 'rgba(255,255,255,0.1)' }}
+          transition={{ duration: 0.3 }}
+        >
           /{world.id}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       <div className="mt-5 flex items-start justify-between">
         <div>
-          <h3 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
+          <motion.h3
+            className="text-xl font-bold text-white"
+            animate={{ x: hover ? 4 : 0, color: hover ? '#fcd34d' : '#ffffff' }}
+            transition={{ duration: 0.3 }}
+          >
             {world.title}
-          </h3>
+          </motion.h3>
           <p className="text-[11px] font-bold tracking-widest text-slate-400 uppercase mt-1">
             {world.tag}
           </p>
@@ -259,54 +199,6 @@ function WorldCard({
         <span className="font-mono text-xs text-slate-500 font-semibold pt-1">
           {world.id} / 03
         </span>
-      </div>
-    </motion.div>
-  )
-}
-
-// ──────────────────────────────────────────────────────────────────────────
-// Feature Card with hover lift + animated border
-// ──────────────────────────────────────────────────────────────────────────
-function FeatureCard({
-  feat,
-  index,
-}: {
-  feat: (typeof COOP_FEATURES)[number]
-  index: number
-}) {
-  const Icon = feat.icon
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.7, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -10, scale: 1.03 }}
-      className="group relative p-8 rounded-2xl bg-[#0f1320]/80 border border-white/10 overflow-hidden cursor-default"
-    >
-      {/* Animated border */}
-      <div className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-        <div className="absolute inset-[-1px] rounded-2xl p-px bg-gradient-to-r from-amber-400/0 via-amber-400/90 to-amber-400/0 animate-border-run" />
-      </div>
-      <div className="absolute inset-[1px] rounded-2xl bg-[#0f1320]/95 z-0" />
-
-      <div className="relative z-10 space-y-4">
-        <motion.div
-          whileHover={{ scale: 1.18, rotate: -8 }}
-          className={`w-14 h-14 rounded-xl bg-gradient-to-br from-amber-400/20 to-amber-500/5 border border-amber-400/30 flex items-center justify-center text-amber-300 ${
-            feat.animClass || ''
-          }`}
-        >
-          <Icon className="w-7 h-7" />
-        </motion.div>
-        <h3 className="text-lg font-bold text-white group-hover:text-amber-300 transition-colors">
-          {feat.title}
-        </h3>
-        <p className="text-xs text-slate-400 leading-relaxed">{feat.description}</p>
-      </div>
-
-      <div className="absolute top-3 right-3 font-mono text-[10px] text-amber-300/50 tracking-widest">
-        0{index + 1}
       </div>
     </motion.div>
   )
@@ -407,7 +299,7 @@ export default function LandingHome() {
             </button>
           </div>
           <nav className="w-full px-8 md:px-12 lg:px-16 space-y-6 text-3xl md:text-5xl font-black">
-            {['Trang chủ', 'Thế giới Game', 'Tính năng Co-Op'].map((label, i) => (
+            {['Trang chủ', 'Thế giới Game'].map((label, i) => (
               <motion.div
                 key={label}
                 initial={{ opacity: 0, x: -40 }}
@@ -415,7 +307,7 @@ export default function LandingHome() {
                 transition={{ delay: 0.1 + i * 0.08 }}
               >
                 <a
-                  href={['#hero', '#worlds', '#features'][i]}
+                  href={['#hero', '#worlds'][i]}
                   onClick={() => setMenuOpen(false)}
                   className="hover:text-amber-400 transition-colors inline-block"
                 >
@@ -639,7 +531,7 @@ export default function LandingHome() {
                 Những thế giới đang chờ.
               </h2>
               <p className="text-slate-400 text-xs md:text-sm mt-3 max-w-xl">
-                Hai người chơi. Một hành trình đáng nhớ. Ba thế giới để khám phá cùng nhau.
+                Từ thành cổ trong đêm đến thủy môn và đường đua trên mây — mỗi chặng đều cần hai người phối hợp để vượt qua.
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -658,48 +550,6 @@ export default function LandingHome() {
           <div className="mt-16 pt-8 border-t border-white/5 flex items-center justify-between text-xs text-slate-500 relative z-10">
             <span>© 2026 Hold My Hand Portal</span>
             <span className="font-medium tracking-wide">Made for two. Remembered forever</span>
-          </div>
-        </section>
-
-        {/* ─────────── CO-OP FEATURES ─────────── */}
-        <section id="features" className="relative py-28 bg-[#06080e]/80 border-t border-white/10 overflow-hidden">
-          {/* Subtle particles continuing */}
-          <div className="absolute inset-0 pointer-events-none opacity-60">
-            <ParticleCanvas snowCount={28} embersCount={10} />
-          </div>
-
-          <div className="relative z-10 w-full px-8 md:px-12 lg:px-16">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.8 }}
-              className="text-center max-w-3xl mx-auto mb-16 space-y-5"
-            >
-              <motion.span
-                initial={{ scale: 0.85, opacity: 0 }}
-                whileInView={{ scale: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-                className="px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-[0.2em] inline-block shadow-[0_0_24px_rgba(243,178,46,0.2)]"
-              >
-                CƠ CHẾ PHỐI HỢP ĐỘC QUYỀN
-              </motion.span>
-              <h2 className="text-4xl md:text-5xl font-black text-white tracking-[-0.02em]">
-                <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
-                  Thiết kế dành riêng cho 2 người chơi
-                </span>
-              </h2>
-              <p className="text-slate-400 text-sm md:text-base">
-                Không thể chơi đơn lẻ — mọi câu đố và thử thách đều đòi hỏi sự thấu hiểu và phối hợp ăn ý từ cả hai phía.
-              </p>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {COOP_FEATURES.map((feat, idx) => (
-                <FeatureCard key={feat.title} feat={feat} index={idx} />
-              ))}
-            </div>
           </div>
         </section>
 
