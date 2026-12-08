@@ -13,6 +13,7 @@ const PortalHome = lazy(() => import('./pages/portal/Home'))
 const PortalHistory = lazy(() => import('./pages/portal/History'))
 const PortalRanking = lazy(() => import('./pages/portal/Ranking'))
 const PortalAchievements = lazy(() => import('./pages/portal/Achievements'))
+const PortalTransactions = lazy(() => import('./pages/portal/Transactions'))
 
 const AdminLayout = lazy(() => import('./components/layout/Layout'))
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
@@ -29,6 +30,7 @@ const CharacterStats = lazy(() => import('./pages/moderator/CharacterStats'))
 const QuestManagement = lazy(() => import('./pages/moderator/QuestManagement'))
 const QuestDetail = lazy(() => import('./pages/moderator/QuestDetail'))
 const AchievementManagement = lazy(() => import('./pages/moderator/AchievementManagement'))
+const ClientLogs = lazy(() => import('./pages/moderator/ClientLogs'))
 
 function RouteFallback() {
   return (
@@ -91,6 +93,7 @@ function App() {
         <Route path="history" element={<PortalHistory />} />
         <Route path="ranking" element={<PortalRanking />} />
         <Route path="achievements" element={<PortalAchievements />} />
+        <Route path="transactions" element={<PortalTransactions />} />
       </Route>
 
       {/* Admin Panel */}
@@ -126,6 +129,7 @@ function App() {
         <Route path="quests" element={<QuestManagement />} />
         <Route path="quests/:id" element={<QuestDetail />} />
         <Route path="achievements" element={<AchievementManagement />} />
+        <Route path="logs" element={<ClientLogs />} />
         <Route
           path="level-parameters"
           element={<Navigate to="/moderator/quests?view=params" replace />}

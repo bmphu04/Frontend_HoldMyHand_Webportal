@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   Users,
   ScrollText,
+  Logs,
 } from 'lucide-react'
 import { charactersApi, chaptersApi, questsApi } from '@/api'
 import Sidebar from './Sidebar'
@@ -66,6 +67,11 @@ export default function ModeratorLayout() {
       path: '/moderator/achievements',
       label: 'Quản lý Thành tựu',
       icon: Award,
+    },
+    {
+      path: '/moderator/logs',
+      label: 'Client Logs',
+      icon: Logs,
     },
   ]
 

@@ -482,6 +482,31 @@ export interface WalletOrderResponse {
   transferContent?: string
 }
 
+export interface WalletOrderBank {
+  code: string
+  accountNumber: string
+  accountName: string
+}
+
+export interface WalletOrderHistoryItem {
+  orderId: string
+  orderCode: string
+  packageId: string
+  amountVnd: number
+  coins: number
+  status: 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELLED' | 'FAILED' | string
+  createdAt: string
+  expiresAt?: string | null
+  paidAt?: string | null
+  transferContent?: string
+  qrUrl?: string
+  bank?: WalletOrderBank | null
+}
+
+export interface WalletOrdersResponse {
+  orders: WalletOrderHistoryItem[]
+}
+
 export interface WalletTopUpRequest {
   packageId: string
   requestId: string

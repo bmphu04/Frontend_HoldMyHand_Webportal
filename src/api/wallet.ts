@@ -2,6 +2,7 @@ import api from '@/lib/api'
 import type {
   WalletBalanceResponse,
   WalletOrderResponse,
+  WalletOrdersResponse,
   WalletPackagesResponse,
   WalletTopUpRequest,
   WalletTopUpResponse,
@@ -41,6 +42,14 @@ export const walletApi = {
     const response = await api.get<WalletOrderResponse>(
       `/api/wallet/orders/${encodeURIComponent(orderCode)}`
     )
+    return response.data
+  },
+
+  /**
+   * Requires JWT. Returns the player's 20 most recent payment orders.
+   */
+  getOrders: async (): Promise<WalletOrdersResponse> => {
+    const response = await api.get<WalletOrdersResponse>('/api/wallet/orders')
     return response.data
   },
 

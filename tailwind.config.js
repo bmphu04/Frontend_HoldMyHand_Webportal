@@ -9,6 +9,7 @@ export default {
       fontFamily: {
         sans: ['"Be Vietnam Pro"', '"Inter"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         display: ['"Be Vietnam Pro"', '"Inter"', 'sans-serif'],
+        story: ['"Lora"', 'Georgia', 'serif'],
       },
       colors: {
         primary: {
