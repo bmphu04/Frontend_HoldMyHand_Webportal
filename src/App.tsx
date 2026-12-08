@@ -29,6 +29,7 @@ const CharacterStats = lazy(() => import('./pages/moderator/CharacterStats'))
 const QuestManagement = lazy(() => import('./pages/moderator/QuestManagement'))
 const QuestDetail = lazy(() => import('./pages/moderator/QuestDetail'))
 const AchievementManagement = lazy(() => import('./pages/moderator/AchievementManagement'))
+const ClientLogs = lazy(() => import('./pages/moderator/ClientLogs'))
 
 function RouteFallback() {
   return (
@@ -126,6 +127,7 @@ function App() {
         <Route path="quests" element={<QuestManagement />} />
         <Route path="quests/:id" element={<QuestDetail />} />
         <Route path="achievements" element={<AchievementManagement />} />
+        <Route path="logs" element={<ClientLogs />} />
         <Route
           path="level-parameters"
           element={<Navigate to="/moderator/quests?view=params" replace />}

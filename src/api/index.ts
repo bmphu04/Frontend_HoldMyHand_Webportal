@@ -11,6 +11,8 @@ export { walletApi } from './wallet'
 export { gameApi } from './game'
 export { coinPackagesApi } from './coinPackages'
 export { adminFinanceApi } from './adminFinance'
+export { clientLogsApi } from './clientLogs'
+export type { ClientLogFilters, ClientLogItem, ClientLogsResponse } from './clientLogs'
 export type {
   AdminTransactionFilters,
   AdminPurchaseFilters,

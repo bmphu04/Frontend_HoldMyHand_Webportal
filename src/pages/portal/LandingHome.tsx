@@ -4,7 +4,6 @@ import { motion } from 'framer-motion'
 import { useAuthStore } from '@/stores/authStore'
 import {
   Gamepad2,
-  ArrowRight,
   X,
   Lock,
   Mail,
@@ -12,7 +11,6 @@ import {
   EyeOff,
   LogOut,
   Sparkles,
-  Coins,
   Download,
 } from 'lucide-react'
 import { notify } from '@/lib/toast'
@@ -23,11 +21,11 @@ import Mounted from '@/components/landing/Mounted'
 // Homepage hero banner
 // ──────────────────────────────────────────────────────────────────────────
 const HERO_BANNER = {
-  tagline: 'KHÔNG CHỈ LÀ MỘT TRÒ CHƠI',
-  titleLine1: 'Một thế giới.',
-  titleLine2: 'Hai người bạn.',
+  tagline: 'HÀNH TRÌNH GẮN KẾT CHA CON',
+  titleLine1: 'Hai cha con.',
+  titleLine2: 'Một hành trình.',
   description:
-    'Cùng nhau khám phá những miền đất kỳ diệu, nơi mỗi thử thách đều vui hơn khi có một người bạn bên cạnh.',
+    'Cùng phối hợp vượt qua thử thách, khám phá thế giới kỳ diệu và tìm lại những khoảnh khắc quý giá bên nhau.',
   bgImage: '/banner-castle-wide.png',
 }
 
@@ -92,11 +90,9 @@ function HeroBackground({ image }: { image: string }) {
 function WorldCard({
   world,
   index,
-  onJoin,
 }: {
   world: (typeof GAME_WORLDS)[number]
   index: number
-  onJoin: () => void
 }) {
   const [hover, setHover] = useState(false)
 
@@ -111,11 +107,9 @@ function WorldCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -10 }}
-      whileTap={{ scale: 0.985 }}
       onHoverStart={() => setHover(true)}
       onHoverEnd={() => setHover(false)}
-      onClick={onJoin}
-      className="group relative cursor-pointer focus-visible:outline-none"
+      className="group relative"
     >
       <motion.div
         className="relative aspect-[4/3] overflow-hidden rounded-2xl border bg-slate-900"
@@ -154,30 +148,6 @@ function WorldCard({
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
         />
 
-        {/* CTA Arrow */}
-        <motion.div
-          className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-slate-950"
-          animate={{
-            scale: hover ? 1.1 : 1,
-            boxShadow: hover
-              ? '0 0 32px rgba(251,191,36,0.8)'
-              : '0 0 18px rgba(251,191,36,0.45)',
-          }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-        >
-          <motion.span animate={{ x: hover ? 3 : 0 }} transition={{ duration: 0.25 }}>
-            <ArrowRight className="h-5 w-5 stroke-[2.5]" />
-          </motion.span>
-        </motion.div>
-
-        {/* Index tag */}
-        <motion.div
-          className="absolute left-4 top-4 rounded-full border border-white/10 bg-black/65 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-amber-300 backdrop-blur-md"
-          animate={{ y: hover ? -2 : 0, borderColor: hover ? 'rgba(251,191,36,0.5)' : 'rgba(255,255,255,0.1)' }}
-          transition={{ duration: 0.3 }}
-        >
-          /{world.id}
-        </motion.div>
       </motion.div>
 
       <div className="mt-5 flex items-start justify-between">
@@ -230,11 +200,6 @@ export default function LandingHome() {
       : user?.role === 'Moderator'
         ? 'Trang Moderator'
         : 'Trang Player'
-
-  const handleJoinClick = () => {
-    if (isAuthenticated) navigate(portalPath)
-    else navigate('/login')
-  }
 
   const scrollToWorlds = () => {
     document.getElementById('worlds')?.scrollIntoView({ behavior: 'smooth' })
@@ -442,17 +407,6 @@ export default function LandingHome() {
                     <Download className="w-4 h-4" />
                     Tải game
                   </motion.a>
-                  {isAuthenticated && (
-                    <motion.button
-                      whileHover={{ scale: 1.04 }}
-                      whileTap={{ scale: 0.94 }}
-                      onClick={() => navigate(portalPath)}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#fff8df]/70 bg-[#fff4d6]/95 px-6 py-3.5 text-sm font-extrabold text-[#173322] shadow-[0_10px_28px_-14px_rgba(255,244,214,0.75)] transition-all hover:bg-[#fff9e9]"
-                    >
-                      <Gamepad2 className="w-4 h-4" />
-                      Quay lại {portalLabel}
-                    </motion.button>
-                  )}
                   <motion.button
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
@@ -461,15 +415,6 @@ export default function LandingHome() {
                   >
                     <Sparkles className="h-4 w-4 text-[#f2d36f]" />
                     Khám phá thế giới
-                  </motion.button>
-                  <motion.button
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => navigate('/transaction')}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#bde3f2]/45 bg-[#123e50]/80 px-6 py-3.5 text-sm font-extrabold text-[#e9f8fb] shadow-[0_10px_28px_-16px_rgba(16,82,104,0.9)] backdrop-blur-md transition-all hover:border-[#d8f1f7]/70 hover:bg-[#19546a]/90"
-                  >
-                    <Coins className="w-4 h-4" />
-                    Nạp tiền
                   </motion.button>
                 </div>
               </Mounted>
@@ -543,7 +488,7 @@ export default function LandingHome() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
             {GAME_WORLDS.map((world, i) => (
-              <WorldCard key={world.id} world={world} index={i} onJoin={handleJoinClick} />
+              <WorldCard key={world.id} world={world} index={i} />
             ))}
           </div>
 
