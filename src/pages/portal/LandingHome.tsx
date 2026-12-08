@@ -80,8 +80,8 @@ function HeroBackground({ image }: { image: string }) {
         alt=""
         className="absolute inset-0 h-full w-full object-cover object-center"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#080a0e]/90 via-[#080a0e]/20 to-black/40" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#080a0e]/75 via-[#080a0e]/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#07090c]/90 via-black/5 to-[#101722]/25" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent" />
     </div>
   )
 }
@@ -183,8 +183,8 @@ function WorldCard({
       <div className="mt-5 flex items-start justify-between">
         <div>
           <motion.h3
-            className="text-xl font-bold text-white"
-            animate={{ x: hover ? 4 : 0, color: hover ? '#fcd34d' : '#ffffff' }}
+            className="font-story text-xl font-bold text-[#fff4d6]"
+            animate={{ x: hover ? 4 : 0, color: hover ? '#f2c75c' : '#fff4d6' }}
             transition={{ duration: 0.3 }}
           >
             {world.title}
@@ -309,7 +309,7 @@ export default function LandingHome() {
                 <a
                   href={['#hero', '#worlds'][i]}
                   onClick={() => setMenuOpen(false)}
-                  className="hover:text-amber-400 transition-colors inline-block"
+                  className="inline-block transition-colors hover:text-[#f2c75c]"
                 >
                   {label}
                 </a>
@@ -326,7 +326,7 @@ export default function LandingHome() {
                   setMenuOpen(false)
                   navigate('/transaction')
                 }}
-                className="hover:text-amber-400 transition-colors inline-flex items-center gap-3 text-amber-300"
+                className="inline-flex items-center gap-3 text-[#f2d36f] transition-colors hover:text-[#ffe797]"
               >
                 Nạp tiền
               </button>
@@ -343,7 +343,7 @@ export default function LandingHome() {
                     setMenuOpen(false)
                     navigate(portalPath)
                   }}
-                  className="px-4 py-2 bg-amber-400/15 border border-amber-400/40 text-amber-300 hover:bg-amber-400/25 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors"
+                  className="flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-sm font-bold text-[#fff4d6] transition-colors hover:bg-white/10"
                 >
                   <Gamepad2 className="w-4 h-4" /> Về {portalLabel}
                 </button>
@@ -364,7 +364,7 @@ export default function LandingHome() {
                     setMenuOpen(false)
                     navigate('/login')
                   }}
-                  className="px-6 py-3 bg-amber-400 text-slate-950 font-bold rounded-xl text-sm"
+                  className="rounded-full border border-[#ffe99a]/65 bg-gradient-to-r from-[#f6d66f] to-[#dfa83c] px-6 py-3 text-sm font-bold text-[#173322]"
                 >
                   Đăng nhập
                 </button>
@@ -373,7 +373,7 @@ export default function LandingHome() {
                     setMenuOpen(false)
                     navigate('/register')
                   }}
-                  className="px-6 py-3 bg-white/10 text-white font-bold rounded-xl text-sm border border-white/20"
+                  className="rounded-full border border-white/20 bg-black/30 px-6 py-3 text-sm font-bold text-[#fff4d6]"
                 >
                   Đăng ký
                 </button>
@@ -401,9 +401,9 @@ export default function LandingHome() {
                   <motion.span
                     animate={{ width: ['0%', '100%', '24px'] }}
                     transition={{ duration: 1.4, delay: 0.2 }}
-                    className="h-0.5 bg-amber-400 rounded-full shadow-[0_0_8px_rgba(255,197,41,0.8)]"
+                    className="h-0.5 rounded-full bg-[#f2c75c] shadow-[0_0_10px_rgba(242,199,92,0.75)]"
                   />
-                  <span className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-amber-300 uppercase">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f8d978] drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:text-xs">
                     {HERO_BANNER.tagline}
                   </span>
                 </div>
@@ -413,18 +413,18 @@ export default function LandingHome() {
                 initial={{ opacity: 0, y: 36, letterSpacing: '0' }}
                 animate={{ opacity: 1, y: 0, letterSpacing: '0' }}
                 transition={{ duration: 1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="text-5xl font-[700] leading-[1.05] text-white sm:text-6xl md:text-7xl lg:text-8xl"
-                style={{ textShadow: '0 4px 36px rgba(0,0,0,0.55)' }}
+                className="font-story text-5xl font-bold leading-[1.02] tracking-[-0.035em] text-[#fff4d6] sm:text-6xl md:text-7xl lg:text-8xl"
+                style={{ textShadow: '0 5px 34px rgba(4,18,12,0.72)' }}
               >
                 {HERO_BANNER.titleLine1}
                 <br />
-                <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#fff0a8] via-[#f6cf63] to-[#e7ad3d] bg-clip-text text-transparent">
                   {HERO_BANNER.titleLine2}
                 </span>
               </motion.h1>
 
               <Mounted delay={0.6}>
-                <p className="text-slate-300 text-sm sm:text-base md:text-lg max-w-xl leading-relaxed">
+                <p className="max-w-xl text-sm font-medium leading-relaxed text-[#f1eddc] drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] sm:text-base md:text-lg">
                   {HERO_BANNER.description}
                 </p>
               </Mounted>
@@ -437,7 +437,7 @@ export default function LandingHome() {
                     rel="noopener noreferrer"
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-sm font-extrabold rounded-xl shadow-[0_0_24px_rgba(245,158,11,0.4)] hover:from-amber-300 hover:to-orange-400 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#ffe99a]/70 bg-gradient-to-r from-[#f6d66f] to-[#dfa83c] px-6 py-3.5 text-sm font-extrabold text-[#173322] shadow-[0_10px_30px_-12px_rgba(242,199,92,0.9)] transition-all hover:from-[#ffe797] hover:to-[#efbd53] hover:shadow-[0_14px_34px_-12px_rgba(242,199,92,1)]"
                   >
                     <Download className="w-4 h-4" />
                     Tải game
@@ -447,7 +447,7 @@ export default function LandingHome() {
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.94 }}
                       onClick={() => navigate(portalPath)}
-                      className="inline-flex items-center gap-2 px-5 py-3.5 bg-white text-slate-950 text-sm font-extrabold rounded-xl shadow-[0_0_24px_rgba(255,255,255,0.2)] hover:bg-amber-100 transition-colors"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#fff8df]/70 bg-[#fff4d6]/95 px-6 py-3.5 text-sm font-extrabold text-[#173322] shadow-[0_10px_28px_-14px_rgba(255,244,214,0.75)] transition-all hover:bg-[#fff9e9]"
                     >
                       <Gamepad2 className="w-4 h-4" />
                       Quay lại {portalLabel}
@@ -457,16 +457,16 @@ export default function LandingHome() {
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
                     onClick={scrollToWorlds}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 bg-white/5 border border-white/15 text-white text-sm font-bold rounded-xl backdrop-blur-sm hover:bg-white/10"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#f2d36f]/35 bg-black/35 px-6 py-3.5 text-sm font-bold text-[#f8f2df] shadow-[0_10px_28px_-16px_rgba(0,0,0,0.9)] backdrop-blur-md transition-all hover:border-[#f2d36f]/65 hover:bg-black/50"
                   >
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <Sparkles className="h-4 w-4 text-[#f2d36f]" />
                     Khám phá thế giới
                   </motion.button>
                   <motion.button
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
                     onClick={() => navigate('/transaction')}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-sm font-extrabold rounded-xl shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:from-amber-300 hover:to-orange-400 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#bde3f2]/45 bg-[#123e50]/80 px-6 py-3.5 text-sm font-extrabold text-[#e9f8fb] shadow-[0_10px_28px_-16px_rgba(16,82,104,0.9)] backdrop-blur-md transition-all hover:border-[#d8f1f7]/70 hover:bg-[#19546a]/90"
                   >
                     <Coins className="w-4 h-4" />
                     Nạp tiền
@@ -478,22 +478,22 @@ export default function LandingHome() {
 
           {/* Game information */}
           <Mounted delay={1.0}>
-            <div className="relative z-10 flex w-full flex-col gap-5 border-t border-white/20 bg-black/35 px-6 py-5 backdrop-blur-sm sm:px-10 md:flex-row md:items-end md:gap-12 md:px-12 lg:px-16">
+            <div className="relative z-10 flex w-full flex-col gap-5 border-t border-white/15 bg-[#080a0e]/65 px-6 py-5 backdrop-blur-md sm:px-10 md:flex-row md:items-end md:gap-12 md:px-12 lg:px-16">
               <div className="min-w-0">
-                <h2 className="mb-3 text-xs font-medium text-slate-300">Genre</h2>
+                <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-300">Genre</h2>
                 <div className="flex flex-wrap gap-2">
                   {['Action Adventure', 'Platformer'].map((genre) => (
-                    <span key={genre} className="inline-flex min-h-10 items-center rounded-full border border-white/20 px-4 font-mono text-xs text-slate-200 sm:text-sm">
+                    <span key={genre} className="inline-flex min-h-10 items-center rounded-full border border-white/20 bg-black/20 px-4 text-xs font-medium text-[#f5f0dc] sm:text-sm">
                       {genre}
                     </span>
                   ))}
                 </div>
               </div>
               <div className="min-w-0">
-                <h2 className="mb-3 text-xs font-medium text-slate-300">Platforms</h2>
+                <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-300">Platforms</h2>
                 <div className="flex flex-wrap gap-2">
                   {['PC'].map((platform) => (
-                    <span key={platform} className="inline-flex min-h-10 items-center rounded-full border border-white/20 px-4 font-mono text-xs text-slate-200 sm:text-sm">
+                    <span key={platform} className="inline-flex min-h-10 items-center rounded-full border border-white/20 bg-black/20 px-4 text-xs font-medium text-[#f5f0dc] sm:text-sm">
                       {platform}
                     </span>
                   ))}
@@ -527,7 +527,7 @@ export default function LandingHome() {
                   CHỌN CUỘC PHIÊU LƯU CỦA BẠN
                 </span>
               </div>
-              <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-[-0.02em]">
+              <h2 className="font-story text-4xl font-bold tracking-[-0.025em] text-[#fff4d6] sm:text-5xl md:text-6xl">
                 Những thế giới đang chờ.
               </h2>
               <p className="text-slate-400 text-xs md:text-sm mt-3 max-w-xl">

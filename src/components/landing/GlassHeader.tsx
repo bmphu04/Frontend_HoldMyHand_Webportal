@@ -39,8 +39,8 @@ export default function GlassHeader({
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-black/55 backdrop-blur-2xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.6)] border-b border-white/5'
-          : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent'
+          ? 'border-b border-white/10 bg-[#080a0e]/80 shadow-[0_8px_32px_-12px_rgba(0,0,0,0.72)] backdrop-blur-2xl'
+          : 'bg-gradient-to-b from-black/80 via-black/30 to-transparent'
       }`}
     >
       <div className="w-full px-8 md:px-12 lg:px-16 h-20 flex items-center justify-between">
@@ -53,23 +53,23 @@ export default function GlassHeader({
             className="h-10 sm:h-12 w-auto object-contain rounded-lg shadow-md"
           />
           <div className="flex flex-col">
-            <span className="text-xl font-black tracking-tight text-white leading-none">
+            <span className="text-xl font-black leading-none tracking-tight text-[#fff4d6] drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]">
               HOLD MY HAND
             </span>
-            <span className="text-[9px] tracking-widest text-slate-400 font-bold uppercase mt-0.5">
+            <span className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-slate-300/80">
               GAME PORTAL CO-OP
             </span>
           </div>
         </Link>
 
         <div className="flex items-center gap-4 sm:gap-6">
-          <span className="hidden lg:inline-block text-xs font-bold tracking-[0.2em] text-amber-300/80 uppercase animate-pulse">
+          <span className="hidden text-xs font-bold uppercase tracking-[0.2em] text-[#f2d36f]/85 lg:inline-block">
             BETTER, TOGETHER.
           </span>
 
           <button
             onClick={onTopUp}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-extrabold rounded-lg shadow-[0_0_20px_rgba(245,158,11,0.35)] transition-all"
+            className="inline-flex items-center gap-2 rounded-full border border-[#ffe99a]/65 bg-gradient-to-r from-[#f6d66f] to-[#dfa83c] px-4 py-2 text-xs font-extrabold text-[#173322] shadow-[0_8px_24px_-10px_rgba(242,199,92,0.85)] transition-all hover:from-[#ffe797] hover:to-[#efbd53]"
           >
             <Coins className="w-3.5 h-3.5" />
             NẠP TIỀN
@@ -78,19 +78,19 @@ export default function GlassHeader({
           {authed && onPortal ? (
             <button
               onClick={onPortal}
-              className="group inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white/10 border border-amber-400/35 hover:bg-amber-400/15 hover:border-amber-400/70 text-white text-xs font-bold transition-all shadow-[0_0_18px_rgba(245,158,11,0.12)]"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-black/30 py-1.5 pl-1.5 pr-3.5 text-xs font-bold text-[#fff4d6] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.9)] backdrop-blur-md transition-all hover:border-[#f2d36f]/45 hover:bg-black/45"
             >
-              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-[11px] font-black text-slate-950">
+              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#f6d66f] to-[#d99c34] text-[11px] font-black text-[#173322]">
                 {initial}
                 <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#0B0E14]" />
               </span>
               <span className="hidden sm:inline tracking-wide">{portalLabel}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-amber-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#f2d36f] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </button>
           ) : (
             <button
               onClick={onLogin}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/20 hover:bg-white/20 text-white text-xs font-bold rounded-lg transition-all"
+              className="hidden items-center gap-2 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-xs font-bold text-[#fff4d6] transition-all hover:border-[#f2d36f]/45 hover:bg-black/45 sm:inline-flex"
             >
               ĐĂNG NHẬP
             </button>
@@ -100,10 +100,10 @@ export default function GlassHeader({
             onClick={onMenu}
             whileHover={{ rotate: 90 }}
             transition={{ type: 'spring', stiffness: 240, damping: 16 }}
-            className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/25 text-[#fff4d6] transition-colors hover:bg-black/45"
             aria-label="Toggle Menu"
           >
-            <span className="block w-4 h-px bg-white" />
+            <span className="block h-px w-4 bg-[#fff4d6]" />
           </motion.button>
         </div>
       </div>
