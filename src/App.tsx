@@ -13,6 +13,7 @@ const PortalHome = lazy(() => import('./pages/portal/Home'))
 const PortalHistory = lazy(() => import('./pages/portal/History'))
 const PortalRanking = lazy(() => import('./pages/portal/Ranking'))
 const PortalAchievements = lazy(() => import('./pages/portal/Achievements'))
+const PortalTransactions = lazy(() => import('./pages/portal/Transactions'))
 
 const AdminLayout = lazy(() => import('./components/layout/Layout'))
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
@@ -92,6 +93,7 @@ function App() {
         <Route path="history" element={<PortalHistory />} />
         <Route path="ranking" element={<PortalRanking />} />
         <Route path="achievements" element={<PortalAchievements />} />
+        <Route path="transactions" element={<PortalTransactions />} />
       </Route>
 
       {/* Admin Panel */}

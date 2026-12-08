@@ -6,6 +6,7 @@ import {
   History,
   Trophy,
   Coins,
+  ReceiptText,
 } from 'lucide-react'
 import { useState } from 'react'
 import Sidebar from './Sidebar'
@@ -27,6 +28,7 @@ export default function PortalLayout() {
     { path: '/portal/history', label: 'Lịch sử chơi', icon: History },
     { path: '/portal/ranking', label: 'Bảng xếp hạng', icon: Trophy },
     { path: '/portal/achievements', label: 'Thành tựu', icon: Award },
+    { path: '/portal/transactions', label: 'Lịch sử giao dịch', icon: ReceiptText },
     { path: '/transaction', label: 'Nạp tiền', icon: Coins },
   ]
 
