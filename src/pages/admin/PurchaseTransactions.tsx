@@ -17,6 +17,7 @@ import {
 import { adminFinanceApi, type AdminPurchaseFilters } from '@/api'
 import { MagicCard } from '@/components/ui'
 import type { AdminPurchasesResponse } from '@/types'
+import { openDatePicker } from '@/utils/datePicker'
 
 const PAGE_LIMIT = 50
 
@@ -474,6 +475,7 @@ export default function PurchaseTransactions() {
 
             <input
               type="date"
+              onClick={(e) => openDatePicker(e.currentTarget)}
               value={draft.from ?? ''}
               onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value }))}
               aria-label="Từ ngày"
@@ -482,6 +484,7 @@ export default function PurchaseTransactions() {
 
             <input
               type="date"
+              onClick={(e) => openDatePicker(e.currentTarget)}
               value={draft.to ?? ''}
               onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value }))}
               aria-label="Đến ngày"

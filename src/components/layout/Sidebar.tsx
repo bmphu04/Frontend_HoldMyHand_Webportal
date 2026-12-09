@@ -186,7 +186,7 @@ export default function Sidebar({
 
                 {!collapsed && (
                   <>
-                    <span className="flex-1 truncate tracking-wide">
+                    <span className="min-w-0 flex-1 whitespace-nowrap tracking-wide">
                       {item.label}
                     </span>
                     {item.count != null && (

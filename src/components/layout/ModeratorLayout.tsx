@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
 import {
@@ -8,7 +8,6 @@ import {
   ScrollText,
   Logs,
 } from 'lucide-react'
-import { charactersApi, chaptersApi, questsApi } from '@/api'
 import Sidebar from './Sidebar'
 import CosmicBackground from './CosmicBackground'
 import PageShell from './PageShell'
@@ -17,32 +16,7 @@ export default function ModeratorLayout() {
   const navigate = useNavigate()
   const { user, logout } = useAuthStore()
 
-  const [stats, setStats] = useState({
-    characters: 0,
-    chapters: 0,
-    quests: 0,
-  })
   const [mobileOpen, setMobileOpen] = useState(false)
-
-  useEffect(() => {
-    const loadStats = async () => {
-      try {
-        const [chars, chaps, questResult] = await Promise.all([
-          charactersApi.getAll().catch(() => []),
-          chaptersApi.getAll().catch(() => []),
-          questsApi.getAll({ page: 1, pageSize: 1 }).catch(() => null),
-        ])
-        setStats({
-          characters: chars.length,
-          chapters: chaps.length,
-          quests: questResult?.totalCount ?? questResult?.items?.length ?? 0,
-        })
-      } catch (e) {
-        console.error(e)
-      }
-    }
-    loadStats()
-  }, [])
 
   const navItems = [
     {
@@ -53,15 +27,13 @@ export default function ModeratorLayout() {
     },
     {
       path: '/moderator/characters',
-      label: 'Character Stats',
+      label: 'Chi tiết nhân vật',
       icon: Users,
-      count: stats.characters,
     },
     {
       path: '/moderator/quests',
       label: 'Quản lý Chapter & Quest',
       icon: ScrollText,
-      count: stats.quests,
     },
     {
       path: '/moderator/achievements',

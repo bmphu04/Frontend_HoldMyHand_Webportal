@@ -52,7 +52,7 @@ export default function ModDashboard() {
   const categories = [
     {
       index: '/01',
-      title: 'Character Stats',
+      title: 'Chi tiết nhân vật',
       subtitle: 'Chỉ số và thuộc tính nhân vật',
       actionText: 'Quản lý nhân vật',
       link: '/moderator/characters',

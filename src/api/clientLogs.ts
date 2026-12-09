@@ -1,10 +1,12 @@
 import api from '@/lib/api'
 
 export type ClientLogOrder = 'asc' | 'desc'
+export type ClientLogLevel = 'Log' | 'Warning' | 'Error' | 'Exception' | 'Assert'
 
 export interface ClientLogFilters {
   level?: string
   accountId?: string
+  username?: string
   search?: string
   sessionId?: string
   from?: string
@@ -15,29 +17,44 @@ export interface ClientLogFilters {
 }
 
 export interface ClientLogItem {
-  id?: string
-  _id?: string
-  sessionId?: string | null
-  accountId?: string
-  username?: string
-  role?: string
-  scene?: string
-  platform?: string
-  level?: string
-  message?: string
-  stackTrace?: string
-  exception?: string
-  timestamp?: string
-  createdAt?: string
+  id: string
+  sessionId: string | null
+  level: ClientLogLevel
+  message: string
+  stackTrace: string | null
+  scene: string | null
+  platform: string | null
+  appVersion: string | null
+  loggedAt: string
+  receivedAt: string
   player?: {
-    accountId?: string
-    username?: string
-    role?: string
+    accountId: string
+    profileId: string
+    username: string
+    displayName: string
+    accountRole: string
+    sessionRole: 'Dad' | 'Child' | null
   } | null
-  [key: string]: unknown
+}
+
+export interface ClientLogSessionPlayer {
+  accountId: string
+  displayName: string
+  sessionRole: 'Dad' | 'Child'
+}
+
+export interface ClientLogSession {
+  sessionId: string
+  lobbyCode: string
+  status: string
+  startedAt: string
+  endedAt: string | null
+  players: ClientLogSessionPlayer[]
 }
 
 export interface ClientLogsResponse {
+  retentionDays: number
+  session?: ClientLogSession
   items: ClientLogItem[]
   page: number
   limit: number
@@ -88,6 +105,8 @@ function normalizeResponse(data: unknown, filters: ClientLogFilters): ClientLogs
   )
 
   return {
+    retentionDays: asNumber(root.retentionDays, 7),
+    session: isRecord(root.session) ? (root.session as unknown as ClientLogSession) : undefined,
     items,
     page,
     limit,

@@ -196,10 +196,10 @@ export default function LandingHome() {
         : '/portal'
   const portalLabel =
     user?.role === 'Admin'
-      ? 'Trang Admin'
+      ? 'Trang quản trị'
       : user?.role === 'Moderator'
-        ? 'Trang Moderator'
-        : 'Trang Player'
+        ? 'Trang điều hành'
+        : 'Trang người chơi'
 
   const scrollToWorlds = () => {
     document.getElementById('worlds')?.scrollIntoView({ behavior: 'smooth' })
@@ -253,7 +253,7 @@ export default function LandingHome() {
         >
           <div className="flex items-center justify-between w-full px-8 md:px-12 lg:px-16">
             <div className="flex items-center gap-3">
-              <img src="/logo.jpg" alt="Logo" className="h-10 w-auto object-contain rounded-lg" />
+              <img src="/logo.jpg" alt="Biểu tượng Hold My Hand" className="h-10 w-auto object-contain rounded-lg" />
               <span className="text-2xl font-black text-white">Hold My Hand</span>
             </div>
             <button
@@ -264,7 +264,7 @@ export default function LandingHome() {
             </button>
           </div>
           <nav className="w-full px-8 md:px-12 lg:px-16 space-y-6 text-3xl md:text-5xl font-black">
-            {['Trang chủ', 'Thế giới Game'].map((label, i) => (
+            {['Trang chủ', 'Thế giới game'].map((label, i) => (
               <motion.div
                 key={label}
                 initial={{ opacity: 0, x: -40 }}
@@ -344,7 +344,7 @@ export default function LandingHome() {
                 </button>
               </div>
             )}
-            <p className="text-xs text-slate-500">Made for two. Remembered forever.</p>
+            <p className="text-xs text-slate-500">Dành cho hai người. Ký ức mãi còn.</p>
           </div>
         </motion.div>
       )}
@@ -425,9 +425,9 @@ export default function LandingHome() {
           <Mounted delay={1.0}>
             <div className="relative z-10 flex w-full flex-col gap-5 border-t border-white/15 bg-[#080a0e]/65 px-6 py-5 backdrop-blur-md sm:px-10 md:flex-row md:items-end md:gap-12 md:px-12 lg:px-16">
               <div className="min-w-0">
-                <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-300">Genre</h2>
+                <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-300">Thể loại</h2>
                 <div className="flex flex-wrap gap-2">
-                  {['Action Adventure', 'Platformer'].map((genre) => (
+                  {['Phiêu lưu hành động', 'Nhảy vượt chướng ngại'].map((genre) => (
                     <span key={genre} className="inline-flex min-h-10 items-center rounded-full border border-white/20 bg-black/20 px-4 text-xs font-medium text-[#f5f0dc] sm:text-sm">
                       {genre}
                     </span>
@@ -435,7 +435,7 @@ export default function LandingHome() {
                 </div>
               </div>
               <div className="min-w-0">
-                <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-300">Platforms</h2>
+                <h2 className="mb-3 text-xs font-semibold tracking-wide text-slate-300">Nền tảng</h2>
                 <div className="flex flex-wrap gap-2">
                   {['PC'].map((platform) => (
                     <span key={platform} className="inline-flex min-h-10 items-center rounded-full border border-white/20 bg-black/20 px-4 text-xs font-medium text-[#f5f0dc] sm:text-sm">
@@ -482,7 +482,7 @@ export default function LandingHome() {
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <span className="font-mono">03 / 03</span>
               <span className="text-slate-600">|</span>
-              <span>WORLDS</span>
+              <span>THẾ GIỚI</span>
             </div>
           </motion.div>
 
@@ -493,8 +493,8 @@ export default function LandingHome() {
           </div>
 
           <div className="mt-16 pt-8 border-t border-white/5 flex items-center justify-between text-xs text-slate-500 relative z-10">
-            <span>© 2026 Hold My Hand Portal</span>
-            <span className="font-medium tracking-wide">Made for two. Remembered forever</span>
+            <span>© 2026 Cổng game Hold My Hand</span>
+            <span className="font-medium tracking-wide">Dành cho hai người. Ký ức mãi còn</span>
           </div>
         </section>
 
@@ -509,16 +509,16 @@ export default function LandingHome() {
               className="relative z-10 max-w-[500px] py-8 font-['Outfit'] lg:py-14"
             >
               <h2 className="text-7xl font-light leading-none text-[#f0ede8] sm:text-8xl">
-                Dad
+                Người cha
               </h2>
               <p className="mt-10 max-w-[500px] text-base leading-8 text-[#d4d0ca] sm:text-lg sm:leading-9">
-                A stubborn, big-hearted carpenter who traded weekend projects for long shifts and unpaid bills. Now, shrunk into a world of his own making, he&apos;s learning that the best thing he ever built was his family.
+                Một người thợ mộc hơi ương ngạnh nhưng có trái tim ấm áp. Ông đã đánh đổi những buổi cuối tuần bên gia đình để làm thêm những ca dài và gánh nợ. Nay bị thu nhỏ vào chính thế giới do ông tạo ra, ông nhận ra điều quý giá nhất ông từng xây dựng chính là gia đình.
               </p>
 
               <div className="mt-12">
-                <h3 className="mb-3 text-xs font-medium text-slate-400">Personality</h3>
+                <h3 className="mb-3 text-xs font-medium text-slate-400">Tính cách</h3>
                 <div className="flex flex-wrap gap-2">
-                  {['Protective', 'Hardworking', 'Warm-hearted'].map((trait) => (
+                  {['Bảo vệ', 'Chăm chỉ', 'Ấm áp'].map((trait) => (
                     <span
                       key={trait}
                       className="inline-flex min-h-8 items-center rounded-full border border-white/20 px-3 font-mono text-[11px] text-[#e3dfd8]"
@@ -539,7 +539,7 @@ export default function LandingHome() {
             >
               <img
                 src="/dadPose-Photoroom.png"
-                alt="Dad, nhân vật người cha"
+                alt="Người cha trong game"
                 className="h-auto max-h-[760px] w-full object-contain object-center"
               />
             </motion.div>
@@ -558,7 +558,7 @@ export default function LandingHome() {
             >
               <img
                 src="/childPose-Photoroom.png"
-                alt="Son, nhân vật cậu bé"
+                alt="Cậu con trai trong game"
                 className="h-auto max-h-[680px] w-full object-contain object-center"
               />
             </motion.div>
@@ -574,16 +574,16 @@ export default function LandingHome() {
                 NHÂN VẬT · 02
               </p>
               <h2 className="text-6xl font-light leading-none text-[#f0ede8] sm:text-7xl md:text-8xl">
-                Son
+                Cậu con trai
               </h2>
               <p className="mt-8 max-w-lg text-sm leading-7 text-[#d4d0ca] sm:text-base sm:leading-8">
-                A cheerful boy who never goes anywhere without his headphones and a bright smile. For Son, every day is a brand-new song — he bounces along in his green sneakers, listens to the world around him, and turns little moments into happy melodies.
+                Một cậu bé vui vẻ, luôn mang theo tai nghe và nụ cười rạng rỡ. Với cậu, mỗi ngày đều là một bản nhạc mới — cậu nhảy bước trong đôi giày xanh, lắng nghe thế giới xung quanh và biến những khoảnh khắc nhỏ thành giai điệu hạnh phúc.
               </p>
 
               <div className="mt-10">
-                <h3 className="mb-3 text-[11px] font-medium text-slate-400">Personality</h3>
+                <h3 className="mb-3 text-[11px] font-medium text-slate-400">Tính cách</h3>
                 <div className="flex flex-wrap gap-2">
-                  {['Cheerful', 'Music lover', 'Energetic'].map((trait) => (
+                  {['Vui vẻ', 'Yêu âm nhạc', 'Năng động'].map((trait) => (
                     <span
                       key={trait}
                       className="inline-flex min-h-8 items-center rounded-full border border-white/20 px-3 font-mono text-[11px] text-[#e3dfd8]"
@@ -602,13 +602,13 @@ export default function LandingHome() {
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
           <div className="w-full px-8 md:px-12 lg:px-16 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
             <div className="flex items-center gap-3">
-              <img src="/logo.jpg" alt="Logo" className="h-8 w-auto object-contain rounded-lg" />
+              <img src="/logo.jpg" alt="Biểu tượng Hold My Hand" className="h-8 w-auto object-contain rounded-lg" />
               <span className="text-sm font-black text-white tracking-widest uppercase">
-                HOLD MY HAND PORTAL
+                CỔNG HOLD MY HAND
               </span>
             </div>
             <p className="text-slate-500 text-xs">
-              © 2026 Hold My Hand Game Portal. Inspired by It Takes Two & Hazelight.
+              © 2026 Cổng game Hold My Hand. Lấy cảm hứng từ It Takes Two & Hazelight.
             </p>
           </div>
         </footer>
@@ -638,12 +638,12 @@ export default function LandingHome() {
                 <span className="font-black text-xl text-white">Hold My Hand</span>
               </div>
               <h3 className="text-2xl font-bold text-white">
-                {authMode === 'login' ? 'Đăng Nhập Portal' : 'Tạo Tài Khoản Mới'}
+                {authMode === 'login' ? 'Đăng nhập cổng game' : 'Tạo tài khoản mới'}
               </h3>
               <p className="text-xs text-slate-400">
                 {authMode === 'login'
                   ? 'Đăng nhập để vào sảnh ghép đội và tiếp tục hành trình'
-                  : 'Tham gia thế giới game portal co-op ngay hôm nay'}
+                  : 'Tham gia thế giới game hợp tác ngay hôm nay'}
               </p>
             </div>
             <form onSubmit={handleModalSubmit} className="space-y-4">
@@ -658,7 +658,7 @@ export default function LandingHome() {
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Nhập username..."
+                    placeholder="Nhập tên đăng nhập..."
                     className="w-full px-3 py-3 bg-transparent text-white text-sm placeholder-slate-600 focus:outline-none"
                   />
                 </div>
