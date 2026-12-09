@@ -17,7 +17,7 @@ export default function GlassHeader({
   onMenu,
   authed,
   userName,
-  portalLabel = 'Trang Player',
+  portalLabel = 'Trang người chơi',
   onLogin,
   onTopUp,
   onPortal,
@@ -47,7 +47,7 @@ export default function GlassHeader({
         <Link to="/" className="flex items-center gap-3 group">
           <motion.img
             src="/logo.jpg"
-            alt="Hold My Hand Logo"
+            alt="Biểu tượng Hold My Hand"
             whileHover={{ rotate: -8, scale: 1.08 }}
             transition={{ type: 'spring', stiffness: 240, damping: 14 }}
             className="h-10 sm:h-12 w-auto object-contain rounded-lg shadow-md"
@@ -57,14 +57,14 @@ export default function GlassHeader({
               HOLD MY HAND
             </span>
             <span className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-slate-300/80">
-              GAME PORTAL CO-OP
+              CỔNG GAME HỢP TÁC
             </span>
           </div>
         </Link>
 
         <div className="flex items-center gap-4 sm:gap-6">
           <span className="hidden text-xs font-bold uppercase tracking-[0.2em] text-[#f2d36f]/85 lg:inline-block">
-            BETTER, TOGETHER.
+            TỐT HƠN KHI CÙNG NHAU
           </span>
 
           <button
@@ -101,7 +101,7 @@ export default function GlassHeader({
             whileHover={{ rotate: 90 }}
             transition={{ type: 'spring', stiffness: 240, damping: 16 }}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/25 text-[#fff4d6] transition-colors hover:bg-black/45"
-            aria-label="Toggle Menu"
+            aria-label="Mở hoặc đóng menu"
           >
             <span className="block h-px w-4 bg-[#fff4d6]" />
           </motion.button>

@@ -305,7 +305,7 @@ export default function CharacterStats() {
           <div className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="mb-2 flex items-center gap-2 text-[10px] text-slate-500">
-                <span>Character Stats</span><ChevronRight className="h-3 w-3" /><span className="text-slate-300">{draft.name}</span>
+                <span>Chi tiết nhân vật</span><ChevronRight className="h-3 w-3" /><span className="text-slate-300">{draft.name}</span>
               </div>
               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">Character Configuration</p>
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">Chi tiết nhân vật.</h1>
