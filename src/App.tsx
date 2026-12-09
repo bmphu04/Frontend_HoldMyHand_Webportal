@@ -23,6 +23,7 @@ const ActiveRooms = lazy(() => import('./pages/admin/ActiveRooms'))
 const CoinPackages = lazy(() => import('./pages/admin/CoinPackages'))
 const PurchaseTransactions = lazy(() => import('./pages/admin/PurchaseTransactions'))
 const WalletTransactions = lazy(() => import('./pages/admin/WalletTransactions'))
+const SkinManagement = lazy(() => import('./pages/admin/SkinManagement'))
 
 const ModeratorLayout = lazy(() => import('./components/layout/ModeratorLayout'))
 const ModDashboard = lazy(() => import('./pages/moderator/Dashboard'))
@@ -112,6 +113,7 @@ function App() {
         <Route path="coin-packages" element={<CoinPackages />} />
         <Route path="purchases" element={<PurchaseTransactions />} />
         <Route path="wallet-transactions" element={<WalletTransactions />} />
+        <Route path="skins" element={<SkinManagement />} />
         <Route path="transactions" element={<Navigate to="/admin/wallet-transactions" replace />} />
       </Route>
 

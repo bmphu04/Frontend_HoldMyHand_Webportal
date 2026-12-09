@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
-import { LayoutGrid, Users, Gamepad2, FileText, Coins, ShoppingBag, Wallet } from 'lucide-react'
+import { LayoutGrid, Users, Gamepad2, FileText, Coins, ShoppingBag, Wallet, Shirt } from 'lucide-react'
 import Sidebar from './Sidebar'
 import CosmicBackground from './CosmicBackground'
 import PageShell from './PageShell'
@@ -21,6 +21,7 @@ export default function Layout() {
     { path: '/admin/accounts', label: 'Người chơi', icon: Users },
     { path: '/admin/rooms', label: 'Phòng co-op', icon: Gamepad2 },
     { path: '/admin/coin-packages', label: 'Gói nạp', icon: Coins },
+    { path: '/admin/skins', label: 'Quản lý trang phục', icon: Shirt },
     { path: '/admin/purchases', label: 'Mua vật phẩm', icon: ShoppingBag },
     { path: '/admin/wallet-transactions', label: 'Giao dịch ví', icon: Wallet },
     { path: '/admin/audit-logs', label: 'Hoạt động Mod', icon: FileText },

@@ -18,6 +18,7 @@ import {
 import { adminFinanceApi, type AdminWalletTransactionFilters } from '@/api'
 import { MagicCard } from '@/components/ui'
 import type { AdminWalletTransactionItem, AdminWalletTransactionsResponse } from '@/types'
+import { openDatePicker } from '@/utils/datePicker'
 
 type RevenuePeriodView = 'week' | 'month' | 'year'
 
@@ -741,6 +742,7 @@ export default function WalletTransactions() {
 
             <input
               type="date"
+              onClick={(e) => openDatePicker(e.currentTarget)}
               value={draft.from ?? ''}
               onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value }))}
               aria-label="Từ ngày"
@@ -749,6 +751,7 @@ export default function WalletTransactions() {
 
             <input
               type="date"
+              onClick={(e) => openDatePicker(e.currentTarget)}
               value={draft.to ?? ''}
               onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value }))}
               aria-label="Đến ngày"

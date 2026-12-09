@@ -14,6 +14,7 @@ import {
 import { adminFinanceApi, type AdminTransactionFilters } from '@/api'
 import { MagicCard } from '@/components/ui'
 import type { AdminStoreStats, AdminTransaction, AdminTransactionsResponse } from '@/types'
+import { openDatePicker } from '@/utils/datePicker'
 
 const EMPTY_FILTERS: AdminTransactionFilters = {
   type: 'ALL',
@@ -185,6 +186,7 @@ export default function Transactions() {
             Từ ngày
             <input
               type="date"
+              onClick={(event) => openDatePicker(event.currentTarget)}
               value={draft.from}
               onChange={(event) => setDraft((current) => ({ ...current, from: event.target.value }))}
               className="mt-1 w-full rounded-lg border border-slate-700 bg-[#0c111c] px-3 py-2.5 text-sm text-slate-200 outline-none focus:border-amber-400"
@@ -194,6 +196,7 @@ export default function Transactions() {
             Đến ngày
             <input
               type="date"
+              onClick={(event) => openDatePicker(event.currentTarget)}
               value={draft.to}
               min={draft.from}
               onChange={(event) => setDraft((current) => ({ ...current, to: event.target.value }))}
