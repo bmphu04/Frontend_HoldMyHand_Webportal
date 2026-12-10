@@ -1,13 +1,12 @@
 import axios from 'axios'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  Eye, EyeOff, Loader2, Package, Pencil, Plus, RefreshCw, Search, Shirt,
+  Eye, EyeOff, Loader2, Package, Pencil, RefreshCw, Search, Shirt,
   ShieldAlert, Trash2, Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
   storeSkinsApi,
-  type CreateStoreSkinRequest,
   type SkinRole,
   type StoreSkin,
   type UpdateStoreSkinRequest,
@@ -20,10 +19,6 @@ type RoleFilter = 'all' | SkinRole
 type DeleteMode = 'hide' | 'permanent'
 
 const inputClass = 'w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-amber-400/60 disabled:cursor-not-allowed disabled:opacity-50'
-const emptyCreateForm = {
-  skinId: '', name: '', role: 'Dad' as SkinRole, price: '', stock: '', isActive: true,
-}
-
 function apiError(error: unknown, fallback: string): string {
   if (!axios.isAxiosError(error)) return fallback
   const message = typeof error.response?.data?.message === 'string' ? error.response.data.message : undefined
@@ -54,10 +49,6 @@ export default function SkinManagement() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all')
-
-  const [createOpen, setCreateOpen] = useState(false)
-  const [createForm, setCreateForm] = useState(emptyCreateForm)
-  const [creating, setCreating] = useState(false)
 
   const [detail, setDetail] = useState<StoreSkin | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
@@ -133,36 +124,6 @@ export default function SkinManagement() {
       notify.error(apiError(requestError, 'Không thể tải trang phục để chỉnh sửa.'))
     } finally {
       setDetailLoading(false)
-    }
-  }
-
-  const handleCreate = async (event: FormEvent) => {
-    event.preventDefault()
-    const price = Number(createForm.price)
-    const stock = createForm.stock === '' ? undefined : Number(createForm.stock)
-    if (!createForm.skinId.trim() || !createForm.name.trim()) return notify.error('Vui lòng nhập skinId và tên trang phục.')
-    if (!Number.isInteger(price) || price < 0) return notify.error('Giá phải là số nguyên không âm.')
-    if (stock !== undefined && (!Number.isInteger(stock) || stock < 0)) return notify.error('Tồn kho phải là số nguyên không âm.')
-
-    const payload: CreateStoreSkinRequest = {
-      skinId: createForm.skinId.trim(),
-      name: createForm.name.trim(),
-      role: createForm.role,
-      price,
-      isActive: createForm.isActive,
-      ...(stock === undefined ? {} : { stock }),
-    }
-    setCreating(true)
-    try {
-      await storeSkinsApi.create(payload)
-      notify.success(`Đã tạo trang phục ${payload.name}.`)
-      setCreateOpen(false)
-      setCreateForm(emptyCreateForm)
-      await loadSkins()
-    } catch (requestError) {
-      notify.error(apiError(requestError, 'Không thể tạo trang phục.'))
-    } finally {
-      setCreating(false)
     }
   }
 
@@ -251,7 +212,6 @@ export default function SkinManagement() {
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={() => void loadSkins()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-200 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Làm mới</button>
-        <button type="button" onClick={() => setCreateOpen(true)} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2.5 text-xs font-extrabold text-slate-950"><Plus className="h-4 w-4" /> Tạo trang phục</button>
       </div>
     </div>
 
@@ -293,22 +253,6 @@ export default function SkinManagement() {
       </table></div>
       <div className="border-t border-white/[0.07] px-5 py-3 text-[11px] text-slate-500">Hiển thị {filtered.length}/{skins.length} trang phục · Danh sách được sắp xếp theo tên</div>
     </MagicCard>
-
-    <Modal isOpen={createOpen} onClose={() => !creating && setCreateOpen(false)} title="Tạo trang phục mới" size="lg">
-      <form onSubmit={handleCreate} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-1.5"><span className="text-[11px] font-bold text-slate-400">Skin ID *</span><input className={`${inputClass} font-mono`} value={createForm.skinId} onChange={(e) => setCreateForm({ ...createForm, skinId: e.target.value })} placeholder="dad_skin_01" /></label>
-          <label className="space-y-1.5"><span className="text-[11px] font-bold text-slate-400">Vai *</span><select className={inputClass} value={createForm.role} onChange={(e) => setCreateForm({ ...createForm, role: e.target.value as SkinRole })}><option value="Dad">Bố (Dad)</option><option value="Child">Con (Child)</option></select></label>
-        </div>
-        <label className="block space-y-1.5"><span className="text-[11px] font-bold text-slate-400">Tên trang phục *</span><input className={inputClass} value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} /></label>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-1.5"><span className="text-[11px] font-bold text-slate-400">Giá (Coins) *</span><input type="number" min="0" step="1" className={inputClass} value={createForm.price} onChange={(e) => setCreateForm({ ...createForm, price: e.target.value })} /></label>
-          <label className="space-y-1.5"><span className="text-[11px] font-bold text-slate-400">Tồn kho (không bắt buộc)</span><input type="number" min="0" step="1" className={inputClass} value={createForm.stock} onChange={(e) => setCreateForm({ ...createForm, stock: e.target.value })} placeholder="Để trống nếu không khai báo" /></label>
-        </div>
-        <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-300"><input type="checkbox" checked={createForm.isActive} onChange={(e) => setCreateForm({ ...createForm, isActive: e.target.checked })} /> Bán ngay sau khi tạo</label>
-        <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => setCreateOpen(false)} disabled={creating} className="rounded-xl border border-white/10 px-4 py-2.5 text-xs font-bold text-slate-300">Hủy</button><button type="submit" disabled={creating} className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 disabled:opacity-50">{creating && <Loader2 className="h-4 w-4 animate-spin" />}Tạo trang phục</button></div>
-      </form>
-    </Modal>
 
     <Modal isOpen={detailOpen} onClose={() => setDetailOpen(false)} title="Chi tiết trang phục" size="md">
       {detailLoading ? <div className="py-12 text-center text-slate-500"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Đang tải...</div> : detail && <div className="space-y-4 text-sm">

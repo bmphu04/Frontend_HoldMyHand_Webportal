@@ -11,8 +11,6 @@ import {
   KeyRound,
   Loader2,
   Lock,
-  Pause,
-  Play,
   PowerOff,
   RefreshCw,
   Search,
@@ -96,7 +94,6 @@ export default function ActiveRooms() {
   const [lobbies, setLobbies] = useState<UgsLobby[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
-  const [autoRefresh, setAutoRefresh] = useState<boolean>(true)
   const [lastSyncedAt, setLastSyncedAt] = useState<number>(Date.now())
   const [search, setSearch] = useState<string>('')
   const [filter, setFilter] = useState<LobbyFilter>('ALL')
@@ -130,15 +127,6 @@ export default function ActiveRooms() {
   useEffect(() => {
     void loadLobbies()
   }, [loadLobbies])
-
-  // Optional 5-second auto-refresh
-  useEffect(() => {
-    if (!autoRefresh) return
-    const timer = setInterval(() => {
-      void loadLobbies(true)
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [autoRefresh, loadLobbies])
 
   const handleOpenDetail = async (lobby: UgsLobby) => {
     const id = getLobbyId(lobby)
@@ -235,28 +223,6 @@ export default function ActiveRooms() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setAutoRefresh((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-              autoRefresh
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-                : 'bg-[#141a26] text-slate-400 border-slate-800 hover:text-slate-200'
-            }`}
-          >
-            {autoRefresh ? (
-              <>
-                <Pause className="w-3.5 h-3.5" />
-                Tự làm mới (5s)
-              </>
-            ) : (
-              <>
-                <Play className="w-3.5 h-3.5" />
-                Bật tự làm mới
-              </>
-            )}
-          </button>
-
           <button
             type="button"
             onClick={() => void loadLobbies()}
