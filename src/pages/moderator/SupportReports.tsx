@@ -30,7 +30,7 @@ const PAGE_LIMIT = 20
 const DETAIL_LIMIT = 100
 const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i
 const inputClass =
-  'w-full rounded-xl border border-white/10 bg-[#090d16]/90 px-3 py-2.5 text-xs text-white placeholder:text-slate-600 outline-none transition focus:border-amber-400/50 focus:ring-2 focus:ring-amber-400/10'
+  'h-9 w-full rounded-lg border border-white/10 bg-[#090d16]/90 px-3 text-[11px] text-white placeholder:text-slate-600 outline-none transition focus:border-amber-400/50 focus:ring-2 focus:ring-amber-400/10'
 
 interface ReportFilters {
   username: string
@@ -281,6 +281,7 @@ export default function SupportReports() {
 
   const reports = useMemo(() => result?.items ?? [], [result?.items])
   const totalPages = Math.max(1, result?.totalPages ?? 1)
+  const activeFilterCount = Object.values(filters).filter((value) => value.trim()).length
   const reportSummary = useMemo(() => {
     let local = 0
     let networkDown = 0
@@ -324,16 +325,55 @@ export default function SupportReports() {
       </div>
 
       <MagicCard interactive={false} className="overflow-hidden !p-0">
-        <form onSubmit={applyFilters}>
-          <div className="border-b border-white/[0.07] px-5 py-4"><h2 className="text-sm font-bold text-white">Lọc báo cáo</h2></div>
-          <div className="grid gap-3 p-5 md:grid-cols-2 xl:grid-cols-5">
-            <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Username</span><div className="relative"><UserRound className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" /><input className={`${inputClass} pl-9`} value={draft.username} onChange={(e) => setDraft({ ...draft, username: e.target.value })} placeholder="Tên đăng nhập" /></div></label>
-            <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Account ID</span><input className={`${inputClass} font-mono`} value={draft.accountId} onChange={(e) => setDraft({ ...draft, accountId: e.target.value })} placeholder="ObjectId" /></label>
-            <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Session ID</span><input className={`${inputClass} font-mono`} value={draft.sessionId} onChange={(e) => setDraft({ ...draft, sessionId: e.target.value })} placeholder="ObjectId hoặc none" /></label>
-            <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Từ ngày</span><input type="date" onClick={(e) => openDatePicker(e.currentTarget)} className={inputClass} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} /></label>
-            <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Đến ngày</span><input type="date" onClick={(e) => openDatePicker(e.currentTarget)} className={inputClass} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} /></label>
+        <form onSubmit={applyFilters} className="p-4">
+          <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-400/20 bg-amber-400/10 text-amber-300">
+                <Search className="h-3.5 w-3.5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-bold text-white">Lọc báo cáo</h2>
+                  {activeFilterCount > 0 && (
+                    <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-0.5 text-[9px] font-bold text-amber-300">
+                      {activeFilterCount} đang dùng
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[10px] text-slate-500">Thu hẹp kết quả theo người chơi, phiên hoặc thời gian.</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button type="button" onClick={resetFilters} disabled={activeFilterCount === 0 && Object.values(draft).every((value) => !value.trim())} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[11px] font-bold text-slate-400 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-30">
+                <RotateCcw className="h-3.5 w-3.5" /> Đặt lại
+              </button>
+              <button type="submit" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-500 px-4 text-[11px] font-extrabold text-amber-950 shadow-[0_0_16px_rgba(251,191,36,0.14)] transition hover:brightness-110">
+                <Search className="h-3.5 w-3.5" /> Áp dụng
+              </button>
+            </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-white/[0.07] bg-white/[0.015] px-5 py-3"><button type="button" onClick={resetFilters} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-slate-400 hover:bg-white/5 hover:text-white"><RotateCcw className="h-3.5 w-3.5" /> Đặt lại</button><button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 px-5 py-2 text-xs font-extrabold text-amber-950"><Search className="h-3.5 w-3.5" /> Áp dụng</button></div>
+
+          <div className="grid gap-2.5 border-t border-white/[0.06] pt-3 md:grid-cols-2 xl:grid-cols-12">
+            <label className="xl:col-span-2">
+              <span className="mb-1 block text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">Username</span>
+              <div className="relative"><UserRound className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" /><input className={`${inputClass} pl-9`} value={draft.username} onChange={(e) => setDraft({ ...draft, username: e.target.value })} placeholder="Tên đăng nhập" /></div>
+            </label>
+            <label className="xl:col-span-3">
+              <span className="mb-1 block text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">Account ID</span>
+              <input className={`${inputClass} font-mono`} value={draft.accountId} onChange={(e) => setDraft({ ...draft, accountId: e.target.value })} placeholder="MongoDB ObjectId" />
+            </label>
+            <label className="xl:col-span-3">
+              <span className="mb-1 block text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">Session ID</span>
+              <div className="relative"><Gamepad2 className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" /><input className={`${inputClass} pl-9 font-mono`} value={draft.sessionId} onChange={(e) => setDraft({ ...draft, sessionId: e.target.value })} placeholder="ObjectId hoặc none" /></div>
+            </label>
+            <fieldset className="md:col-span-2 xl:col-span-4">
+              <legend className="mb-1 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">Khoảng thời gian</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <input aria-label="Từ ngày" type="date" onClick={(e) => openDatePicker(e.currentTarget)} className={inputClass} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} />
+                <input aria-label="Đến ngày" type="date" onClick={(e) => openDatePicker(e.currentTarget)} className={inputClass} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} />
+              </div>
+            </fieldset>
+          </div>
         </form>
       </MagicCard>
 
