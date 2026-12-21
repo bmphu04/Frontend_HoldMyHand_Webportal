@@ -5,6 +5,8 @@ export type ClientLogLevel = 'Log' | 'Warning' | 'Error' | 'Exception' | 'Assert
 
 export interface ClientLogFilters {
   level?: string
+  category?: string
+  event?: string
   accountId?: string
   username?: string
   search?: string
@@ -20,6 +22,8 @@ export interface ClientLogItem {
   id: string
   sessionId: string | null
   level: ClientLogLevel
+  category?: string | null
+  event?: string | null
   message: string
   stackTrace: string | null
   scene: string | null
@@ -61,6 +65,8 @@ export interface ClientLogsResponse {
   total: number
   totalPages: number
   levelCounts: Record<string, number>
+  categoryCounts: Record<string, number>
+  dropped: number
 }
 
 type UnknownRecord = Record<string, unknown>
@@ -78,12 +84,12 @@ const unwrap = (value: unknown): UnknownRecord => {
   return isRecord(value.data) ? value.data : value
 }
 
-function normalizeLevelCounts(value: unknown): Record<string, number> {
+function normalizeCounts(value: unknown, keyName: string): Record<string, number> {
   if (Array.isArray(value)) {
     return Object.fromEntries(
       value
         .filter(isRecord)
-        .map((entry) => [String(entry.level ?? entry.name ?? 'Unknown'), asNumber(entry.count)])
+        .map((entry) => [String(entry[keyName] ?? entry.name ?? 'Unknown'), asNumber(entry.count)])
     )
   }
 
@@ -99,9 +105,15 @@ function normalizeResponse(data: unknown, filters: ClientLogFilters): ClientLogs
   const limit = asNumber(root.limit ?? root.pageSize, filters.limit ?? 50)
   const total = asNumber(root.total ?? root.totalCount, items.length)
   const summary = isRecord(root.summary) ? root.summary : {}
-  const levelCounts = normalizeLevelCounts(
+  const levelCounts = normalizeCounts(
     root.levelCounts ?? root.countsByLevel ?? root.byLevel ?? root.counts ??
-      summary.levelCounts ?? summary.byLevel ?? summary.levels
+      summary.levelCounts ?? summary.byLevel ?? summary.levels,
+    'level'
+  )
+  const categoryCounts = normalizeCounts(
+    root.categoryCounts ?? root.countsByCategory ?? root.byCategory ??
+      summary.categoryCounts ?? summary.byCategory ?? summary.categories,
+    'category'
   )
 
   return {
@@ -113,6 +125,8 @@ function normalizeResponse(data: unknown, filters: ClientLogFilters): ClientLogs
     total,
     totalPages: asNumber(root.totalPages, Math.max(1, Math.ceil(total / Math.max(1, limit)))),
     levelCounts,
+    categoryCounts,
+    dropped: asNumber(root.dropped ?? summary.dropped, 0),
   }
 }
 

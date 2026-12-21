@@ -21,12 +21,20 @@ const LEVELS = [
   { value: 'Exception', label: 'Exception' },
   { value: 'Assert', label: 'Assert' },
 ]
+const CATEGORIES = [
+  { value: '', label: 'Tất cả nhóm' },
+  { value: 'Match', label: 'Phòng & trận' },
+  { value: 'Error', label: 'Lỗi' },
+  { value: 'Behavior', label: 'Cảnh báo hành vi' },
+]
 type LogScope = 'all' | 'outside' | 'session'
 
 interface DraftFilters {
   scope: LogScope
   sessionId: string
   level: string
+  category: string
+  event: string
   accountId: string
   username: string
   search: string
@@ -36,7 +44,7 @@ interface DraftFilters {
 }
 
 const EMPTY_FILTERS: DraftFilters = {
-  scope: 'all', sessionId: '', level: '', accountId: '', username: '', search: '',
+  scope: 'all', sessionId: '', level: '', category: '', event: '', accountId: '', username: '', search: '',
   from: '', to: '', order: 'desc',
 }
 const inputClass = 'w-full rounded-xl border border-white/10 bg-[#090d16]/90 px-3 py-2.5 text-xs text-white placeholder:text-slate-600 outline-none transition focus:border-amber-400/50 focus:ring-2 focus:ring-amber-400/10 disabled:cursor-not-allowed disabled:opacity-40'
@@ -49,6 +57,8 @@ function initialFilters(params: URLSearchParams): DraftFilters {
     scope,
     sessionId: scope === 'session' ? rawSessionId : '',
     level: params.get('level') ?? '',
+    category: params.get('category') ?? '',
+    event: params.get('event') ?? '',
     accountId: params.get('accountId') ?? '',
     username: params.get('username') ?? '',
     search: params.get('search') ?? '',
@@ -76,6 +86,42 @@ function levelStyle(level: string): string {
   return 'border-sky-400/30 bg-sky-500/10 text-sky-300'
 }
 
+function categoryLabel(category?: string | null): string {
+  const normalized = (category || '').toLowerCase()
+  if (normalized === 'match') return 'Phòng & trận'
+  if (normalized === 'error') return 'Lỗi'
+  if (normalized === 'behavior') return 'Hành vi'
+  return category || 'Error cũ'
+}
+
+function categoryStyle(category?: string | null): string {
+  const normalized = (category || '').toLowerCase()
+  if (normalized === 'match') return 'border-sky-400/25 bg-sky-400/10 text-sky-300'
+  if (normalized === 'behavior') return 'border-amber-400/25 bg-amber-400/10 text-amber-300'
+  if (normalized === 'error') return 'border-rose-400/25 bg-rose-400/10 text-rose-300'
+  return 'border-slate-400/20 bg-slate-400/10 text-slate-400'
+}
+
+function parseStructuredEvent(message: string): {
+  event: string
+  fields: Array<[string, string]>
+} {
+  const eventMatch = message.match(/^\s*\[([^\]]+)\]\s*/)
+  const event = eventMatch?.[1] || ''
+  const content = eventMatch ? message.slice(eventMatch[0].length) : message
+  const fields: Array<[string, string]> = []
+  content.split('|').forEach((part) => {
+    const separator = part.indexOf('=')
+    if (separator < 1) return
+    fields.push([part.slice(0, separator).trim(), part.slice(separator + 1).trim()])
+  })
+  return { event, fields }
+}
+
+function eventField(fields: Array<[string, string]>, name: string): string | undefined {
+  return fields.find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1]
+}
+
 function requestErrorMessage(error: unknown): string {
   if (!axios.isAxiosError(error)) return 'Không thể tải client logs. Vui lòng thử lại.'
   const serverMessage = typeof error.response?.data?.message === 'string' ? error.response.data.message : undefined
@@ -88,34 +134,37 @@ function requestErrorMessage(error: unknown): string {
   }
 }
 
-function Overview({ result, sessionView }: { result: ClientLogsResponse | null; sessionView: boolean }) {
-  const levels = ['Log', 'Warning', 'Error', 'Exception', 'Assert'] as const
+function Overview({ result, sessionView, playerItems }: { result: ClientLogsResponse | null; sessionView: boolean; playerItems: ClientLogItem[] }) {
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MagicCard interactive={false} className="!rounded-xl !p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Tổng kết quả</p>
-          <p className="mt-1 text-2xl font-black text-white">{(result?.total ?? 0).toLocaleString('vi-VN')}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Log Player trong trang</p>
+          <p className="mt-1 text-2xl font-black text-white">{playerItems.length.toLocaleString('vi-VN')}</p>
+        </MagicCard>
+        <MagicCard interactive={false} className="!rounded-xl !p-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Dòng bị loại</p>
+          <p className="mt-1 text-2xl font-black text-slate-300">{(result?.dropped ?? 0).toLocaleString('vi-VN')}</p>
+          <p className="mt-1 text-[10px] text-slate-600">Log/Warning cũ không có category</p>
         </MagicCard>
         <MagicCard interactive={false} className="!rounded-xl !p-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Thời gian lưu</p>
           <p className="mt-1 text-2xl font-black text-amber-300">{result?.retentionDays ?? 7} ngày</p>
         </MagicCard>
-        {sessionView && result?.session && <>
-          <MagicCard interactive={false} className="!rounded-xl !p-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Lobby / trạng thái</p>
-            <p className="mt-1 font-mono text-sm font-black text-white">{result.session.lobbyCode} · {result.session.status}</p>
-          </MagicCard>
-          <MagicCard interactive={false} className="!rounded-xl !p-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Người chơi</p>
-            <p className="mt-1 text-2xl font-black text-white">{result.session.players.length}/2</p>
-          </MagicCard>
-        </>}
+        <MagicCard interactive={false} className="!rounded-xl !p-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Phạm vi hiện tại</p>
+          <p className="mt-1 text-sm font-black text-white">{sessionView ? 'Một phiên chơi' : 'Cả hệ thống'}</p>
+          <p className="mt-1 text-[10px] text-slate-600">3 nhóm sự kiện được giám sát</p>
+        </MagicCard>
       </div>
-      {sessionView && <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {levels.map((level) => <MagicCard key={level} interactive={false} className="!rounded-xl !p-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{level}</p>
-          <p className="mt-1 text-xl font-black text-white">{(result?.levelCounts[level] ?? 0).toLocaleString('vi-VN')}</p>
+      {sessionView && <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[
+          { value: 'Match', label: 'Phòng & trận', color: 'text-sky-300' },
+          { value: 'Error', label: 'Lỗi', color: 'text-rose-300' },
+          { value: 'Behavior', label: 'Cảnh báo hành vi', color: 'text-amber-300' },
+        ].map((category) => <MagicCard key={category.value} interactive={false} className="!rounded-xl !p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{category.label}</p>
+          <p className={`mt-1 text-xl font-black ${category.color}`}>{playerItems.filter((log) => log.category?.toLowerCase() === category.value.toLowerCase()).length.toLocaleString('vi-VN')}</p>
         </MagicCard>)}
       </div>}
     </div>
@@ -139,6 +188,8 @@ export default function ClientLogs() {
     if (next.scope === 'outside') params.set('sessionId', 'none')
     if (next.scope === 'session' && next.sessionId) params.set('sessionId', next.sessionId)
     if (next.level) params.set('level', next.level)
+    if (next.category) params.set('category', next.category)
+    if (next.event) params.set('event', next.event)
     if (next.accountId) params.set('accountId', next.accountId)
     if (next.scope !== 'session' && next.username) params.set('username', next.username)
     if (next.search) params.set('search', next.search)
@@ -155,6 +206,8 @@ export default function ClientLogs() {
     try {
       const common: ClientLogFilters = {
         level: filters.level || undefined,
+        category: filters.category || undefined,
+        event: filters.event.trim() || undefined,
         accountId: filters.accountId.trim() || undefined,
         search: filters.search.trim() || undefined,
         order: filters.order,
@@ -201,7 +254,11 @@ export default function ClientLogs() {
   const changeScope = (scope: LogScope) => setDraft((current) => ({ ...current, scope, order: scope === 'session' ? 'asc' : 'desc' }))
   const resetFilters = () => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); setExpanded(null); setError(''); setPage(1) }
   const copyText = async (value?: string | null) => { if (value) await navigator.clipboard.writeText(value) }
-  const items = result?.items ?? []
+  // Client Logs is a player-observability screen. Portal/Admin generated logs
+  // can share the same endpoint, but must never be mixed into this timeline.
+  const items = (result?.items ?? []).filter(
+    (log) => log.player?.accountRole?.toLowerCase() === 'player'
+  )
   const totalPages = Math.max(1, result?.totalPages ?? 1)
 
   return <div className="space-y-6">
@@ -216,7 +273,7 @@ export default function ClientLogs() {
       </button>
     </div>
 
-    <Overview result={result} sessionView={isSessionView} />
+    <Overview result={result} sessionView={isSessionView} playerItems={items} />
 
     {isSessionView && result?.session && <MagicCard interactive={false} className="!rounded-xl !p-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs">
@@ -236,6 +293,8 @@ export default function ClientLogs() {
           <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Phạm vi</span><select className={inputClass} value={draft.scope} onChange={(e) => changeScope(e.target.value as LogScope)}><option value="all">Toàn hệ thống</option><option value="outside">Chỉ log ngoài trận</option><option value="session">Một trận cụ thể</option></select></label>
           <label className="space-y-1.5 xl:col-span-2"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Session ID</span><div className="relative"><Gamepad2 className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" /><input className={`${inputClass} pl-9 font-mono`} disabled={draft.scope !== 'session'} value={draft.sessionId} onChange={(e) => setDraft({ ...draft, sessionId: e.target.value })} placeholder="MongoDB ObjectId của trận" /></div></label>
           <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Level</span><select className={inputClass} value={draft.level} onChange={(e) => setDraft({ ...draft, level: e.target.value })}>{LEVELS.map((level) => <option key={level.value || 'all'} value={level.value}>{level.label}</option>)}</select></label>
+          <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Nhóm sự kiện</span><select className={inputClass} value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>{CATEGORIES.map((category) => <option key={category.value || 'all'} value={category.value}>{category.label}</option>)}</select></label>
+          <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tên sự kiện</span><input maxLength={100} className={`${inputClass} font-mono`} value={draft.event} onChange={(e) => setDraft({ ...draft, event: e.target.value })} placeholder="VD: ApiError" /></label>
           <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Account ID</span><div className="relative"><UserRound className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" /><input className={`${inputClass} pl-9 font-mono`} value={draft.accountId} onChange={(e) => setDraft({ ...draft, accountId: e.target.value })} placeholder="24 ký tự hexadecimal" /></div></label>
           <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Username chính xác</span><input className={inputClass} disabled={draft.scope === 'session'} value={draft.username} onChange={(e) => setDraft({ ...draft, username: e.target.value })} placeholder="Ví dụ: player1" /></label>
           <label className="space-y-1.5"><span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tìm trong message</span><div className="relative"><Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" /><input maxLength={100} className={`${inputClass} pl-9`} value={draft.search} onChange={(e) => setDraft({ ...draft, search: e.target.value })} placeholder="Tối đa 100 ký tự" /></div></label>
@@ -253,28 +312,46 @@ export default function ClientLogs() {
     {error && <div className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">{error.includes('quyền') ? <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /> : <CircleX className="mt-0.5 h-4 w-4 shrink-0" />}{error}</div>}
 
     <MagicCard interactive={false} className="overflow-hidden !p-0">
-      <div className="flex flex-col gap-2 border-b border-white/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-sm font-bold text-white">Dòng thời gian</h2><p className="mt-0.5 text-[11px] text-slate-500">{isSessionView ? 'Dad và Child được sắp theo diễn biến của trận.' : 'Log toàn hệ thống, bao gồm trong trận và ngoài trận.'}</p></div><span className="font-mono text-[11px] text-slate-400">{(result?.total ?? 0).toLocaleString('vi-VN')} kết quả</span></div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[1100px] text-left text-xs">
-        <thead className="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500"><tr><th className="px-5 py-3">Logged at</th><th className="px-4 py-3">Level</th><th className="px-4 py-3">Người chơi</th><th className="px-4 py-3">Scene / Client</th><th className="px-4 py-3">Message</th><th className="w-10 px-3 py-3" /></tr></thead>
-        <tbody className="divide-y divide-white/[0.05]">
-          {loading ? <tr><td colSpan={6} className="px-5 py-16 text-center text-slate-500"><RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-amber-400" />Đang tải logs...</td></tr>
-          : items.length === 0 ? <tr><td colSpan={6} className="px-5 py-16 text-center text-slate-500"><TerminalSquare className="mx-auto mb-2 h-6 w-6 text-slate-600" />Không có log phù hợp bộ lọc.</td></tr>
+      <div className="flex flex-col gap-2 border-b border-white/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-sm font-bold text-white">Dòng thời gian người chơi</h2><p className="mt-0.5 text-[11px] text-slate-500">Chỉ hiển thị log từ tài khoản Player. Log của Admin và Moderator đã được ẩn.</p></div><span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-slate-400">{items.length.toLocaleString('vi-VN')} log trong trang</span></div>
+      <div className="divide-y divide-white/[0.06]">
+          {loading ? <div className="px-5 py-16 text-center text-slate-500"><RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-amber-400" />Đang tải logs...</div>
+          : items.length === 0 ? <div className="px-5 py-16 text-center text-slate-500"><TerminalSquare className="mx-auto mb-2 h-6 w-6 text-slate-600" />Trang này không có log của người chơi phù hợp bộ lọc.</div>
           : items.map((log: ClientLogItem, index) => {
             const rowKey = log.id || `${log.loggedAt}-${index}`
             const isExpanded = expanded === rowKey
             const playerName = log.player?.displayName || log.player?.username || 'Không rõ'
             const role = log.player?.sessionRole
-            return <tr key={rowKey} className="group align-top transition hover:bg-white/[0.025]">
-              <td className="whitespace-nowrap px-5 py-4 font-mono text-[11px] text-slate-400"><Clock3 className="mr-1.5 inline h-3 w-3 text-slate-600" />{formatDateTime(log.loggedAt)}</td>
-              <td className="px-4 py-4"><span className={`inline-flex rounded-full border px-2 py-1 text-[10px] font-extrabold ${levelStyle(log.level)}`}>{log.level}</span></td>
-              <td className="px-4 py-4"><div className="flex items-center gap-2"><span className={`flex h-7 w-7 items-center justify-center rounded-lg text-[10px] font-black ${role === 'Dad' ? 'bg-sky-500/10 text-sky-300' : role === 'Child' ? 'bg-fuchsia-500/10 text-fuchsia-300' : 'bg-slate-500/10 text-slate-300'}`}>{role?.charAt(0) ?? '?'}</span><div><p className="font-bold text-slate-200">{playerName} <span className="font-normal text-slate-500">· {role ?? log.player?.accountRole ?? '—'}</span></p><p className="mt-0.5 max-w-[190px] truncate font-mono text-[10px] text-slate-600" title={log.player?.accountId}>{log.player?.username ?? log.player?.accountId ?? '—'}</p></div></div></td>
-              <td className="px-4 py-4"><p className="font-semibold text-slate-300">{log.scene ?? '—'}</p><p className="mt-1 flex items-center gap-1 text-[10px] text-slate-600"><Server className="h-3 w-3" />{log.platform ?? 'Không rõ'}{log.appVersion ? ` · v${log.appVersion}` : ''}</p></td>
-              <td className="max-w-[430px] px-4 py-4"><p className={`${isExpanded ? 'whitespace-pre-wrap break-words' : 'line-clamp-2'} font-mono text-[11px] leading-5 text-slate-300`}>{log.message || 'Không có nội dung'}</p>{isExpanded && <div className="mt-3 space-y-2">{log.stackTrace && <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-rose-500/10 bg-black/30 p-3 text-[10px] leading-5 text-rose-200/80">{log.stackTrace}</pre>}<p className="text-[10px] text-slate-500">Server nhận: {formatDateTime(log.receivedAt)}</p>{log.sessionId && <button type="button" onClick={() => void copyText(log.sessionId)} className="inline-flex items-center gap-1.5 font-mono text-[10px] text-amber-300/80 hover:text-amber-200"><Copy className="h-3 w-3" />session: {log.sessionId}</button>}</div>}</td>
-              <td className="px-3 py-4"><button type="button" onClick={() => setExpanded(isExpanded ? null : rowKey)} className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-white" aria-label="Xem chi tiết"><ChevronDown className={`h-4 w-4 transition ${isExpanded ? 'rotate-180' : ''}`} /></button></td>
-            </tr>
+            const structured = parseStructuredEvent(log.message || '')
+            const eventName = log.event || structured.event || (log.category ? 'Không rõ sự kiện' : 'LegacyError')
+            const room = eventField(structured.fields, 'room')
+            const session = log.sessionId || eventField(structured.fields, 'session')
+            const detailFields = structured.fields.filter(([key]) =>
+              !['user', 'room', 'role', 'host', 'session'].includes(key.toLowerCase())
+            )
+            const scene = log.scene ?? eventField(structured.fields, 'scene')
+            const preview = detailFields.length > 0
+              ? detailFields.slice(0, 3).map(([key, value]) => `${key}=${value}`).join(' · ')
+              : log.message
+            return <article key={rowKey} className="group transition hover:bg-white/[0.025]">
+              <button type="button" onClick={() => setExpanded(isExpanded ? null : rowKey)} aria-expanded={isExpanded} className="grid w-full gap-3 px-5 py-3.5 text-left sm:grid-cols-[minmax(150px,0.8fr)_minmax(150px,0.75fr)_minmax(0,2fr)_auto] sm:items-center">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-black ${role === 'Dad' ? 'bg-sky-500/10 text-sky-300' : role === 'Child' ? 'bg-fuchsia-500/10 text-fuchsia-300' : 'bg-slate-500/10 text-slate-300'}`}>{role?.charAt(0) ?? 'P'}</span>
+                  <div className="min-w-0"><p className="truncate text-xs font-bold text-slate-200">{playerName}</p><p className="mt-0.5 truncate text-[9px] text-slate-600">{log.player?.username} · {role ?? 'Player'}</p></div>
+                </div>
+                <div className="min-w-0"><div className="flex items-center gap-1.5"><span className={`rounded-full border px-1.5 py-0.5 text-[8px] font-bold ${categoryStyle(log.category)}`}>{categoryLabel(log.category)}</span><span className={`rounded-full border px-1.5 py-0.5 text-[8px] font-bold ${levelStyle(log.level)}`}>{log.level}</span></div><p className="mt-1 truncate font-mono text-[10px] font-bold text-slate-300">{eventName}</p></div>
+                <div className="min-w-0"><div className="flex items-center gap-2 text-[10px]"><span className="font-mono font-bold text-amber-300">{room || 'Ngoài phòng'}</span>{scene && <span className="truncate text-slate-500">{scene}</span>}</div><p className="mt-1 truncate font-mono text-[9px] text-slate-500">{preview || 'Không có nội dung sự kiện'}</p></div>
+                <div className="flex items-center justify-between gap-3 sm:justify-end"><div className="whitespace-nowrap text-right font-mono"><p className="text-[9px] text-slate-400"><Clock3 className="mr-1 inline h-3 w-3 text-slate-600" />{formatDateTime(log.loggedAt)}</p><p className="mt-1 text-[8px] text-slate-700">Nhận: {formatDateTime(log.receivedAt)}</p></div><ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition ${isExpanded ? 'rotate-180' : ''}`} /></div>
+              </button>
+
+              {isExpanded && <div className="border-t border-white/[0.05] bg-black/10 px-5 py-4">
+                <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+                  <div className="space-y-2 text-[10px]"><p className="font-bold uppercase tracking-wider text-slate-600">Ngữ cảnh</p><p className="text-slate-400">Vai: <strong className="text-slate-200">{role ?? 'Player'}</strong></p><p className="text-slate-400">Scene: <strong className="text-slate-200">{scene ?? '—'}</strong></p>{session && <button type="button" onClick={() => void copyText(session)} title="Sao chép Session ID" className="flex max-w-full items-center gap-1 font-mono text-slate-500 hover:text-amber-300"><Copy className="h-3 w-3 shrink-0" /><span className="truncate">{session}</span></button>}<p className="flex items-center gap-1 text-slate-600"><Server className="h-3 w-3" />{log.platform ?? '—'}{log.appVersion ? ` · v${log.appVersion}` : ''}</p></div>
+                  <div className="min-w-0 space-y-3"><div className="flex flex-wrap gap-1.5">{detailFields.map(([key, value]) => <span key={`${key}-${value}`} className="break-all rounded-md border border-white/[0.06] bg-white/[0.03] px-2 py-1 font-mono text-[9px] text-slate-300"><strong className="text-slate-500">{key}=</strong>{value}</span>)}</div><div className="rounded-lg border border-white/[0.06] bg-black/20 p-3"><p className="text-[9px] font-bold uppercase tracking-wider text-slate-600">Message gốc</p><p className="mt-2 whitespace-pre-wrap break-words font-mono text-[9px] leading-4 text-slate-400">{log.message || 'Không có nội dung'}</p></div>{log.stackTrace && <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-rose-500/10 bg-black/30 p-3 text-[10px] leading-5 text-rose-200/80">{log.stackTrace}</pre>}</div>
+                </div>
+              </div>}
+            </article>
           })}
-        </tbody>
-      </table></div>
+      </div>
       <div className="flex flex-col gap-3 border-t border-white/[0.07] px-5 py-4 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>Trang <span className="font-bold text-slate-300">{result?.page ?? page}</span> / {totalPages} · tối đa {PAGE_LIMIT} dòng/trang</p>
         <div className="flex items-center gap-2"><button type="button" onClick={() => setPage((v) => Math.max(1, v - 1))} disabled={page <= 1 || loading} className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-slate-300 disabled:opacity-30"><ChevronLeft className="h-3.5 w-3.5" /> Trước</button><button type="button" onClick={() => setPage((v) => Math.min(totalPages, v + 1))} disabled={page >= totalPages || loading} className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-slate-300 disabled:opacity-30">Sau <ChevronRight className="h-3.5 w-3.5" /></button></div>
