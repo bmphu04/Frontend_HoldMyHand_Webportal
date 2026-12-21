@@ -212,7 +212,7 @@ export default function WalletTransactions() {
   }
 
   const summary = result?.summary
-  const items = result?.items ?? []
+  const items = useMemo(() => result?.items ?? [], [result?.items])
   const totalPages = Math.max(1, result?.totalPages ?? 1)
 
   const periodChart = useMemo(() => {

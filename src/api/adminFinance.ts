@@ -1,4 +1,5 @@
 import api from '@/lib/api'
+import { cachedRequest, invalidateRequestCache } from '@/lib/requestCache'
 import type {
   AdminPurchaseItem,
   AdminPurchaseSkinStat,
@@ -112,10 +113,11 @@ export const adminFinanceApi = {
     }
   },
 
-  getRevenue: async (groupBy: RevenueGroupBy): Promise<AdminRevenueStats> => {
-    const response = await api.get<unknown>('/api/admin/dashboard/revenue', {
-      params: { groupBy },
-    })
+  getRevenue: async (groupBy: RevenueGroupBy, forceRefresh = false): Promise<AdminRevenueStats> => {
+    const key = `admin:revenue:${groupBy}`
+    if (forceRefresh) invalidateRequestCache(key)
+    return cachedRequest(key, async () => {
+    const response = await api.get<unknown>('/api/admin/dashboard/revenue', { params: { groupBy } })
     const root = unwrap(response.data)
     const summary = isRecord(root.summary) ? root.summary : {}
     const growthPercent = isRecord(root.growthPercent) ? root.growthPercent : {}
@@ -155,6 +157,7 @@ export const adminFinanceApi = {
         root.topSpenders ?? root.topPayers ?? root.topUsers ?? root.payers
       ),
     }
+    }, 30_000)
   },
 
   /**

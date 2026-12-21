@@ -2,36 +2,38 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 import { useAuthStore } from './stores/authStore'
+import { routeModules } from './routeModules'
 
-const Login = lazy(() => import('./pages/auth/Login'))
-const Register = lazy(() => import('./pages/auth/Register'))
-const LandingHome = lazy(() => import('./pages/portal/LandingHome'))
-const Transaction = lazy(() => import('./pages/transaction/Transaction'))
+const Login = lazy(routeModules.login)
+const Register = lazy(routeModules.register)
+const LandingHome = lazy(routeModules.landingHome)
+const Transaction = lazy(routeModules.transaction)
 
-const PortalLayout = lazy(() => import('./components/layout/PortalLayout'))
-const PortalHome = lazy(() => import('./pages/portal/Home'))
-const PortalHistory = lazy(() => import('./pages/portal/History'))
-const PortalRanking = lazy(() => import('./pages/portal/Ranking'))
-const PortalAchievements = lazy(() => import('./pages/portal/Achievements'))
-const PortalTransactions = lazy(() => import('./pages/portal/Transactions'))
+const PortalLayout = lazy(routeModules.portalLayout)
+const PortalHome = lazy(routeModules.portalHome)
+const PortalHistory = lazy(routeModules.portalHistory)
+const PortalRanking = lazy(routeModules.portalRanking)
+const PortalAchievements = lazy(routeModules.portalAchievements)
+const PortalTransactions = lazy(routeModules.portalTransactions)
 
-const AdminLayout = lazy(() => import('./components/layout/Layout'))
-const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
-const AccountManagement = lazy(() => import('./pages/admin/AccountManagement'))
-const AuditLogs = lazy(() => import('./pages/admin/AuditLogs'))
-const ActiveRooms = lazy(() => import('./pages/admin/ActiveRooms'))
-const CoinPackages = lazy(() => import('./pages/admin/CoinPackages'))
-const PurchaseTransactions = lazy(() => import('./pages/admin/PurchaseTransactions'))
-const WalletTransactions = lazy(() => import('./pages/admin/WalletTransactions'))
-const SkinManagement = lazy(() => import('./pages/admin/SkinManagement'))
+const AdminLayout = lazy(routeModules.adminLayout)
+const AdminDashboard = lazy(routeModules.adminDashboard)
+const AccountManagement = lazy(routeModules.accountManagement)
+const AuditLogs = lazy(routeModules.auditLogs)
+const ModeratorRooms = lazy(routeModules.moderatorRooms)
+const CoinPackages = lazy(routeModules.coinPackages)
+const PurchaseTransactions = lazy(routeModules.purchaseTransactions)
+const WalletTransactions = lazy(routeModules.walletTransactions)
+const SkinManagement = lazy(routeModules.skinManagement)
 
-const ModeratorLayout = lazy(() => import('./components/layout/ModeratorLayout'))
-const ModDashboard = lazy(() => import('./pages/moderator/Dashboard'))
-const CharacterStats = lazy(() => import('./pages/moderator/CharacterStats'))
-const QuestManagement = lazy(() => import('./pages/moderator/QuestManagement'))
-const QuestDetail = lazy(() => import('./pages/moderator/QuestDetail'))
-const AchievementManagement = lazy(() => import('./pages/moderator/AchievementManagement'))
-const ClientLogs = lazy(() => import('./pages/moderator/ClientLogs'))
+const ModeratorLayout = lazy(routeModules.moderatorLayout)
+const ModDashboard = lazy(routeModules.moderatorDashboard)
+const CharacterStats = lazy(routeModules.characterStats)
+const QuestManagement = lazy(routeModules.questManagement)
+const QuestDetail = lazy(routeModules.questDetail)
+const AchievementManagement = lazy(routeModules.achievementManagement)
+const ClientLogs = lazy(routeModules.clientLogs)
+const SupportReports = lazy(routeModules.supportReports)
 
 function RouteFallback() {
   return (
@@ -109,7 +111,6 @@ function App() {
         <Route index element={<AdminDashboard />} />
         <Route path="accounts" element={<AccountManagement />} />
         <Route path="audit-logs" element={<AuditLogs />} />
-        <Route path="rooms" element={<ActiveRooms />} />
         <Route path="coin-packages" element={<CoinPackages />} />
         <Route path="purchases" element={<PurchaseTransactions />} />
         <Route path="wallet-transactions" element={<WalletTransactions />} />
@@ -128,10 +129,12 @@ function App() {
       >
         <Route index element={<ModDashboard />} />
         <Route path="characters" element={<CharacterStats />} />
+        <Route path="rooms" element={<ModeratorRooms />} />
         <Route path="quests" element={<QuestManagement />} />
         <Route path="quests/:id" element={<QuestDetail />} />
         <Route path="achievements" element={<AchievementManagement />} />
         <Route path="logs" element={<ClientLogs />} />
+        <Route path="reports" element={<SupportReports />} />
         <Route
           path="level-parameters"
           element={<Navigate to="/moderator/quests?view=params" replace />}

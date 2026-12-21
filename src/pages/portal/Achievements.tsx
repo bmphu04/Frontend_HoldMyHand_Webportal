@@ -148,11 +148,11 @@ export default function PortalAchievements() {
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState('')
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (forceRefresh = false) => {
     setLoading(true)
     setError('')
     try {
-      const payload = await achievementsApi.getMine()
+      const payload = await achievementsApi.getMine(forceRefresh)
       setAchievements(
         extractItems(payload)
           .map(normalizeAchievement)
@@ -195,7 +195,7 @@ export default function PortalAchievements() {
           <h1 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">Thành tựu của tôi</h1>
           <p className="mt-2 text-sm text-slate-400">Theo dõi những cột mốc bạn đã đạt được trong hành trình co-op.</p>
         </div>
-        <button type="button" onClick={() => void loadData()} disabled={loading} className="inline-flex h-9 items-center gap-2 self-start rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-300 transition hover:border-amber-400/40 hover:text-amber-300 disabled:opacity-50">
+        <button type="button" onClick={() => void loadData(true)} disabled={loading} className="inline-flex h-9 items-center gap-2 self-start rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-300 transition hover:border-amber-400/40 hover:text-amber-300 disabled:opacity-50">
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Làm mới
         </button>
       </header>
@@ -225,7 +225,7 @@ export default function PortalAchievements() {
       {loading ? (
         <div className="py-20 text-center text-sm text-slate-400"><LoaderCircle className="mx-auto mb-3 h-6 w-6 animate-spin text-amber-300" />Đang tải thành tựu...</div>
       ) : error ? (
-        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">{error}<button type="button" onClick={() => void loadData()} className="ml-2 font-bold underline underline-offset-2">Thử lại</button></div>
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">{error}<button type="button" onClick={() => void loadData(true)} className="ml-2 font-bold underline underline-offset-2">Thử lại</button></div>
       ) : filteredAchievements.length === 0 ? (
         <div className="rounded-xl border border-dashed border-white/10 py-16 text-center"><Sparkles className="mx-auto h-8 w-8 text-slate-600" /><p className="mt-3 text-sm font-semibold text-slate-300">Chưa có thành tựu phù hợp</p><p className="mt-1 text-xs text-slate-500">Tiếp tục hành trình cùng đồng đội để mở khóa thêm cột mốc.</p></div>
       ) : (

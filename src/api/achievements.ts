@@ -1,4 +1,5 @@
 import api, { queueApiRequest } from '@/lib/api'
+import { cachedRequest, invalidateRequestCache } from '@/lib/requestCache'
 import type {
   Achievement,
   AchievementStatDefinition,
@@ -21,25 +22,32 @@ function unwrapCollection<T>(
 }
 
 export const achievementsApi = {
-  getMine: async (): Promise<unknown> => {
-    const response = await queueApiRequest(() =>
-      api.get<unknown>('/api/game/me/achievements'),
-    )
-    return response.data
+  getMine: async (forceRefresh = false): Promise<unknown> => {
+    if (forceRefresh) invalidateRequestCache('player:achievements')
+    return cachedRequest('player:achievements', async () => {
+      const response = await queueApiRequest(() => api.get<unknown>('/api/game/me/achievements'))
+      return response.data
+    }, 20_000)
   },
 
-  getStats: async (): Promise<AchievementStatDefinition[]> => {
-    const response = await queueApiRequest(() =>
-      api.get<CollectionPayload<AchievementStatDefinition>>('/api/mod/achievements/stats'),
-    )
-    return unwrapCollection(response.data, ['stats', 'items', 'data'])
+  getStats: async (forceRefresh = false): Promise<AchievementStatDefinition[]> => {
+    if (forceRefresh) invalidateRequestCache('mod:achievements:stats')
+    return cachedRequest('mod:achievements:stats', async () => {
+      const response = await queueApiRequest(() =>
+        api.get<CollectionPayload<AchievementStatDefinition>>('/api/mod/achievements/stats'),
+      )
+      return unwrapCollection(response.data, ['stats', 'items', 'data'])
+    })
   },
 
-  getAll: async (): Promise<Achievement[]> => {
-    const response = await queueApiRequest(() =>
-      api.get<CollectionPayload<Achievement>>('/api/mod/achievements'),
-    )
-    return unwrapCollection(response.data, ['achievements', 'items', 'data'])
+  getAll: async (forceRefresh = false): Promise<Achievement[]> => {
+    if (forceRefresh) invalidateRequestCache('mod:achievements:all')
+    return cachedRequest('mod:achievements:all', async () => {
+      const response = await queueApiRequest(() =>
+        api.get<CollectionPayload<Achievement>>('/api/mod/achievements'),
+      )
+      return unwrapCollection(response.data, ['achievements', 'items', 'data'])
+    })
   },
 
   getById: async (id: string): Promise<Achievement> => {
@@ -53,6 +61,8 @@ export const achievementsApi = {
     const response = await queueApiRequest(() =>
       api.post<Achievement>('/api/mod/achievements', payload),
     )
+    invalidateRequestCache('mod:achievements')
+    invalidateRequestCache('player:achievements')
     return response.data
   },
 
@@ -60,11 +70,15 @@ export const achievementsApi = {
     const response = await queueApiRequest(() =>
       api.put<Achievement>(`/api/mod/achievements/${id}`, payload),
     )
+    invalidateRequestCache('mod:achievements')
+    invalidateRequestCache('player:achievements')
     return response.data
   },
 
   delete: async (id: string): Promise<void> => {
     await queueApiRequest(() => api.delete(`/api/mod/achievements/${id}`))
+    invalidateRequestCache('mod:achievements')
+    invalidateRequestCache('player:achievements')
   },
 
 }

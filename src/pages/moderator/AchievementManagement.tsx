@@ -177,13 +177,13 @@ export default function AchievementManagement() {
 
   const handleForbidden = useCallback(() => navigate('/', { replace: true }), [navigate])
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (forceRefresh = false) => {
     setLoading(true)
     setLoadError('')
     try {
       const [achievementData, statData] = await Promise.all([
-        achievementsApi.getAll(),
-        achievementsApi.getStats(),
+        achievementsApi.getAll(forceRefresh),
+        achievementsApi.getStats(forceRefresh),
       ])
       setAchievements(achievementData)
       setStats(statData)
@@ -280,7 +280,7 @@ export default function AchievementManagement() {
           <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl">Quản lý Thành tựu</h1>
           <p className="mt-2 text-sm text-slate-400">Tạo điều kiện mở khóa, bật tắt và quản lý danh sách thành tựu.</p>
         </div>
-        <button type="button" onClick={() => void loadData()} disabled={loading} className="inline-flex h-9 items-center gap-2 self-start rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-300 hover:border-amber-400/40 hover:text-amber-200 disabled:opacity-50">
+        <button type="button" onClick={() => void loadData(true)} disabled={loading} className="inline-flex h-9 items-center gap-2 self-start rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-300 hover:border-amber-400/40 hover:text-amber-200 disabled:opacity-50">
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Làm mới
         </button>
       </header>
