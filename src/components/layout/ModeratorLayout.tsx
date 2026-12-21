@@ -3,10 +3,12 @@ import { Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
 import {
   Award,
+  Gamepad2,
   LayoutGrid,
   Users,
   ScrollText,
   Logs,
+  MessageSquareWarning,
 } from 'lucide-react'
 import Sidebar from './Sidebar'
 import CosmicBackground from './CosmicBackground'
@@ -31,6 +33,11 @@ export default function ModeratorLayout() {
       icon: Users,
     },
     {
+      path: '/moderator/rooms',
+      label: 'Phòng co-op',
+      icon: Gamepad2,
+    },
+    {
       path: '/moderator/quests',
       label: 'Quản lý Chapter & Quest',
       icon: ScrollText,
@@ -39,6 +46,11 @@ export default function ModeratorLayout() {
       path: '/moderator/achievements',
       label: 'Quản lý Thành tựu',
       icon: Award,
+    },
+    {
+      path: '/moderator/reports',
+      label: 'Báo cáo sự cố',
+      icon: MessageSquareWarning,
     },
     {
       path: '/moderator/logs',

@@ -4,8 +4,10 @@ import type { Quest, PaginatedResponse } from '@/types'
 
 export const questsApi = {
   getAllForLevelParams: async (): Promise<Quest[]> => {
-    const response = await queueApiRequest(() => api.get<Quest[]>('/api/mod/quests'))
-    return response.data
+    return cachedRequest('mod:quests:level-params', async () => {
+      const response = await queueApiRequest(() => api.get<Quest[]>('/api/mod/quests'))
+      return response.data
+    })
   },
 
   getAll: async (params?: {

@@ -89,11 +89,11 @@ export default function AdminDashboard() {
   const [roomsLoading, setRoomsLoading] = useState(true)
   const [logsLoading, setLogsLoading] = useState(true)
 
-  const loadRevenueOnly = useCallback(async (targetGroupBy: RevenueGroupBy) => {
+  const loadRevenueOnly = useCallback(async (targetGroupBy: RevenueGroupBy, forceRefresh = false) => {
     setRevenueLoading(true)
     setRevenueError('')
     try {
-      setRevenue(await adminFinanceApi.getRevenue(targetGroupBy))
+      setRevenue(await adminFinanceApi.getRevenue(targetGroupBy, forceRefresh))
     } catch {
       setRevenueError('Không thể tải thống kê doanh thu.')
     } finally {
@@ -112,7 +112,7 @@ export default function AdminDashboard() {
     setLogsLoading(true)
     setRevenueError('')
 
-    const revenueRequest = adminFinanceApi.getRevenue(targetGroupBy)
+    const revenueRequest = adminFinanceApi.getRevenue(targetGroupBy, forceRefresh)
       .then(setRevenue)
       .catch(() => setRevenueError('Không thể tải thống kê doanh thu.'))
       .finally(() => setRevenueLoading(false))
@@ -234,7 +234,7 @@ export default function AdminDashboard() {
           data={revenue}
           loading={revenueLoading}
           error={revenueError}
-          onRefresh={() => void loadRevenueOnly(groupBy)}
+          onRefresh={() => void loadRevenueOnly(groupBy, true)}
         />
       </motion.div>
 
@@ -378,15 +378,6 @@ export default function AdminDashboard() {
                   </h3>
                   <p className="text-[11px] text-slate-400 mt-0.5">Cùng nhau, đi xa hơn</p>
                 </div>
-                <motion.div whileHover={{ x: 3 }}>
-                  <Link
-                    to="/admin/rooms"
-                    className="text-xs text-slate-400 hover:text-white flex items-center gap-1 font-medium"
-                  >
-                    <span>Xem phòng</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </motion.div>
               </div>
               <div className="pt-4">
                 {roomsLoading && rooms.length === 0 ? (

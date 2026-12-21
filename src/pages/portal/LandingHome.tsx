@@ -512,7 +512,7 @@ export default function LandingHome() {
                 Người cha
               </h2>
               <p className="mt-10 max-w-[500px] text-base leading-8 text-[#d4d0ca] sm:text-lg sm:leading-9">
-                Một người thợ mộc hơi ương ngạnh nhưng có trái tim ấm áp. Ông đã đánh đổi những buổi cuối tuần bên gia đình để làm thêm những ca dài và gánh nợ. Nay bị thu nhỏ vào chính thế giới do ông tạo ra, ông nhận ra điều quý giá nhất ông từng xây dựng chính là gia đình.
+                Một kỹ sư lập trình tài năng, hơi ương ngạnh nhưng có trái tim ấm áp. Ông từng đánh đổi những cuối tuần bên gia đình để hoàn thành các dự án và theo đuổi sự nghiệp. Nay bị thu nhỏ vào chính thế giới số do mình tạo ra, ông nhận ra điều quý giá nhất cần gìn giữ không phải là những dòng mã, mà chính là gia đình.
               </p>
 
               <div className="mt-12">

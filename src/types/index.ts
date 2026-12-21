@@ -197,6 +197,26 @@ export interface UgsDataValue {
   visibility?: string
 }
 
+export interface UgsLobbyConnection {
+  status?: string
+  state?: string
+  inGame?: boolean
+  sessionId?: string | null
+  currentScene?: string | null
+  lastActivityAt?: string | null
+  role?: string | null
+  sessionRole?: string | null
+  secondsSinceLastHeartbeat?: number | null
+  secondsSinceLastPing?: number | null
+  lastPing?: string | null
+  inUgsLobby?: boolean
+  appOnline?: boolean
+  username?: string | null
+  displayName?: string | null
+  missingPlayers?: UgsLobbyPlayer[]
+  [key: string]: unknown
+}
+
 export interface UgsLobbyPlayer {
   id?: string
   playerId?: string
@@ -207,6 +227,7 @@ export interface UgsLobbyPlayer {
   isHost?: boolean
   joined?: string
   lastUpdated?: string
+  connection?: UgsLobbyConnection
   data?: Record<string, UgsDataValue | string | number | boolean | null>
   [key: string]: unknown
 }
@@ -225,7 +246,9 @@ export interface UgsLobby {
   isLocked?: boolean
   hasPassword?: boolean
   status?: string
+  connection?: UgsLobbyConnection
   players?: UgsLobbyPlayer[]
+  missingPlayers?: UgsLobbyPlayer[]
   data?: Record<string, UgsDataValue | string | number | boolean | null>
   created?: string
   createdAt?: string
@@ -241,6 +264,19 @@ export interface UgsLobbiesResponse {
   data?: UgsLobby[]
   total?: number
   count?: number
+  summary?: {
+    playing?: number
+    lobbiesWithIssues?: number
+    disconnectedPlayers?: number
+    unstablePlayers?: number
+    [key: string]: unknown
+  }
+  thresholds?: {
+    connectedSeconds?: number
+    unstableSeconds?: number
+    disconnectedSeconds?: number
+    [key: string]: unknown
+  }
 }
 
 // ─── Lobby ──────────────────────────────────────────────────────

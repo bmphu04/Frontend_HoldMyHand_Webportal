@@ -92,7 +92,7 @@ export default function PurchaseTransactions() {
 
   const summary = result?.summary
   const items = result?.items ?? []
-  const bySkin = summary?.bySkin ?? []
+  const bySkin = useMemo(() => summary?.bySkin ?? [], [summary?.bySkin])
   const totalPages = Math.max(1, result?.totalPages ?? 1)
 
   const analytics = useMemo(() => {

@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
+import { preloadRoute } from '@/routeModules'
 
 interface NavItem {
   path: string
@@ -160,6 +161,9 @@ export default function Sidebar({
                 key={item.path}
                 to={item.path}
                 onClick={onNavigate}
+                onMouseEnter={() => preloadRoute(item.path)}
+                onFocus={() => preloadRoute(item.path)}
+                onTouchStart={() => preloadRoute(item.path)}
                 aria-current={active ? 'page' : undefined}
                 title={collapsed ? item.label : undefined}
                 style={{ animationDelay: `${idx * 60}ms` }}

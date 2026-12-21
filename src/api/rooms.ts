@@ -16,6 +16,12 @@ export interface NormalizedLiveRoomsData {
   timestamp?: string
 }
 
+export interface UgsLobbiesOverview {
+  lobbies: UgsLobby[]
+  summary?: UgsLobbiesResponse['summary']
+  thresholds?: UgsLobbiesResponse['thresholds']
+}
+
 export function normalizeLiveRoomsPayload(
   payload: AdminLiveRoomsResponse | AdminLiveRoom[] | null | undefined
 ): NormalizedLiveRoomsData {
@@ -57,15 +63,20 @@ export const roomsApi = {
    * GET /api/admin/ugs/lobbies
    * List online Unity Gaming Services (UGS) lobbies.
    */
-  getUgsLobbies: async (): Promise<UgsLobby[]> => {
+  getUgsLobbies: async (): Promise<UgsLobbiesOverview> => {
     const response = await api.get<UgsLobbiesResponse | UgsLobby[]>('/api/admin/ugs/lobbies')
     const raw = response.data
-    if (Array.isArray(raw)) return raw
-    if (Array.isArray(raw?.lobbies)) return raw.lobbies
-    if (Array.isArray(raw?.results)) return raw.results
-    if (Array.isArray(raw?.items)) return raw.items
-    if (Array.isArray(raw?.data)) return raw.data
-    return []
+    if (Array.isArray(raw)) return { lobbies: raw }
+    const lobbies = Array.isArray(raw?.lobbies)
+      ? raw.lobbies
+      : Array.isArray(raw?.results)
+        ? raw.results
+        : Array.isArray(raw?.items)
+          ? raw.items
+          : Array.isArray(raw?.data)
+            ? raw.data
+            : []
+    return { lobbies, summary: raw?.summary, thresholds: raw?.thresholds }
   },
 
   /**
