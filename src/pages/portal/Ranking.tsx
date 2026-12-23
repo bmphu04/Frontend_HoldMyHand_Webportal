@@ -18,6 +18,7 @@ import type {
   RankingEntry,
   RankingOverviewResponse,
   RankingPaginatedResponse,
+  User,
 } from '@/types'
 
 const LEADERBOARD_PAGE_SIZE = 10
@@ -82,6 +83,33 @@ function getMyRankTime(entry?: PlayerRankingMeEntry | null): number | null {
   if (typeof entry.bestTimeSeconds === 'number') return entry.bestTimeSeconds
   if (typeof entry.durationSeconds === 'number') return entry.durationSeconds
   return null
+}
+
+function isCurrentUserEntry(entry: RankingEntry, user: User | null): boolean {
+  if (!user) return false
+  const userId = user.userId.toLowerCase()
+  const username = user.username.toLowerCase()
+  const displayName = user.displayName?.toLowerCase()
+  const players = [entry.dad, entry.child]
+  const ids = players.flatMap((player) => [player?.userId, player?.accountId])
+
+  if (ids.some((id) => id?.toLowerCase() === userId)) return true
+
+  const usernames = [
+    ...players.map((player) => player?.username),
+    entry.dadUsername,
+    entry.childUsername,
+  ]
+  const displayNames = [
+    ...players.map((player) => player?.displayName),
+    entry.dadDisplayName,
+    entry.childDisplayName,
+  ]
+
+  return (
+    usernames.some((name) => name?.toLowerCase() === username) ||
+    Boolean(displayName && displayNames.some((name) => name?.toLowerCase() === displayName))
+  )
 }
 
 export default function PortalRanking() {
@@ -170,7 +198,19 @@ export default function PortalRanking() {
     return chapterMatch || null
   }, [ranking, leaderboardTab])
 
-  const currentTabMyTime = getMyRankTime(currentTabMyRank)
+  const currentTabLeaderboardRank = useMemo<PlayerRankingMeEntry | null>(() => {
+    const items = leaderboardData?.items ?? []
+    const myEntryIndex = items.findIndex((entry) => isCurrentUserEntry(entry, user))
+    if (myEntryIndex < 0) return null
+
+    const entry = items[myEntryIndex]
+    return {
+      rank: entry.rank ?? (leaderboardData!.page - 1) * leaderboardData!.limit + myEntryIndex + 1,
+      bestTimeSec: getEntryTime(entry),
+    }
+  }, [leaderboardData, user])
+  const displayedMyRank = currentTabLeaderboardRank ?? currentTabMyRank
+  const displayedMyTime = getMyRankTime(displayedMyRank)
 
   return (
     <motion.div
@@ -355,10 +395,10 @@ export default function PortalRanking() {
           <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-amber-400/10 border border-amber-400/30 text-xs shrink-0">
             <Medal className="w-4 h-4 text-amber-400 shrink-0" />
             <span className="text-slate-300">Hạng của bạn:</span>
-            {currentTabMyRank?.rank ? (
+            {displayedMyRank?.rank ? (
               <span className="font-mono font-extrabold text-amber-300">
-                #{currentTabMyRank.rank}
-                {currentTabMyTime ? ` · ${formatRaceTime(currentTabMyTime)}` : ''}
+                #{displayedMyRank.rank}
+                {displayedMyTime ? ` · ${formatRaceTime(displayedMyTime)}` : ''}
               </span>
             ) : (
               <span className="font-semibold text-slate-400">Chưa có xếp hạng</span>
